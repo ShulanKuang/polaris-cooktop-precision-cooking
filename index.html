@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261130-155500">
+  <link rel="stylesheet" href="./styles.css?v=20261130-165549">
 </head>
 <body>
   <div class="test-environment">
@@ -800,7 +800,7 @@
 
             <!-- 5. SCREEN: 3B-TEMP EXPAND PREHEAT (LIVE GROWING TEMP OVER 5S) -->
             <div class="t3-screen" id="t3ScreenPreheat" hidden>
-              <img class="t3-screen-bg" src="./assets/task3b-temp-expand-preheat-clean.png" alt="Temperature Preheating">
+              <img class="t3-screen-bg" src="./assets/task3b-temp-expand-preheat-clean_nopill.png" alt="Temperature Preheating">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromPreheat" aria-label="Back to Cooktop"></button>
 
@@ -822,7 +822,7 @@
 
             <!-- 6. SCREEN: 3B-TEMP EXPAND COMPLETED (PREHEATED WITH SPRING TOAST FIGMA 2348-17501 & 2348-17541) -->
             <div class="t3-screen" id="t3ScreenPreheatComplete" hidden>
-              <img class="t3-screen-bg" src="./assets/task3b-temp-expand-completed-clean.png?v=20261002-v3-single-nav-centered-temp" alt="Preheat Complete">
+              <img class="t3-screen-bg" src="./assets/task3b-temp-expand-completed-clean_nopill.png?v=20261002-v3-single-nav-centered-temp" alt="Preheat Complete">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromComplete" aria-label="Back to Cooktop"></button>
 
@@ -1070,7 +1070,7 @@
             <!-- 9B. SCREEN: 3C-BEEF-MENU (BURNERS BEEF COOKING SCREEN - FIGMA 3028:28875) -->
             <div class="t3-screen" id="t3ScreenBeefMenu" hidden>
               <!-- Dynamic Screen Background (Switches based on active drawer tab) -->
-              <img class="t3-screen-bg" id="t3BeefBgImg" src="./assets/task3c/beef_bg_clean_burner.png" alt="Burners Beef Cooking Screen">
+              <img class="t3-screen-bg" id="t3BeefBgImg" src="./assets/task3c/beef_bg_clean_burner_rloff.png" alt="Burners Beef Cooking Screen">
 
               <!-- Back button (< Burners) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromBeefMenu" aria-label="Back to Food Options"></button>
@@ -2036,7 +2036,7 @@
 
             <!-- 13. SCREEN: 3C-FOOD-PREHEAT (STEAK MED RARE PREHEATING RAMP UP - FIGMA 2348:17304) -->
             <div class="t3-screen" id="t3ScreenFoodPreheat" hidden>
-              <img class="t3-screen-bg" src="./assets/task3c/2348_17304_clean.png" alt="Steak Med Rare Preheating">
+              <img class="t3-screen-bg" src="./assets/task3c/2348_17304_clean_nopill.png" alt="Steak Med Rare Preheating">
               <img class="t3-mini-mode-icon t3-mini-icon-food-preheat" src="./assets/burner-modes/burner-mode-food.png" alt="" aria-hidden="true">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromFoodPreheat" aria-label="Back to Cooktop"></button>
@@ -2050,7 +2050,7 @@
 
             <!-- 14. SCREEN: 3C-FOOD-COMPLETE (STEAK MED RARE PREHEATED COMPLETE - FIGMA 2348:17501) -->
             <div class="t3-screen" id="t3ScreenFoodComplete" hidden>
-              <img class="t3-screen-bg" src="./assets/task3c/2348_17501_clean.png" alt="Steak Med Rare Preheated">
+              <img class="t3-screen-bg" src="./assets/task3c/2348_17501_clean_nopill.png" alt="Steak Med Rare Preheated">
               <img class="t3-mini-mode-icon t3-mini-icon-food-done" src="./assets/burner-modes/burner-mode-food.png" alt="" aria-hidden="true">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromFoodComplete" aria-label="Back to Cooktop"></button>
@@ -2060,19 +2060,19 @@
 
             <!-- 15. SCREEN: 3C-FOOD-BURNER-STATUS (COOKTOP OVERVIEW WITH TWO ACTIVE BURNERS - FIGMA 2327:15934) -->
             <div class="t3-screen" id="t3ScreenFoodBurnerStatus" hidden>
-              <img class="t3-screen-bg" src="./assets/task3c/2327_15934_burners.png" alt="Cooktop Burner Status with Steak Med Rare">
+              <!-- Clean all-OFF Burners background; running burners are drawn live from the knobs
+                   (Figma 3298:17673: Rear Left "Temperature 375°F", Front Left "Steak / Med Rare") -->
+              <img class="t3-screen-bg" src="./assets/task3a-start-burners.png" alt="Cooktop Burner Status with Steak Med Rare">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromFoodBurnerStatus" aria-label="Back to Cooktop"></button>
-              
-              <!-- Rear Left Burner OFF Overlay (shown when Knob 2 is turned off) -->
-              <div class="t3-food-burner-off-rl" id="t3FoodBurnerOffRL" hidden aria-hidden="true">
-                <img src="./assets/task3c/burner-rear-left-off.png" alt="" class="t3-food-burner-off-img">
-              </div>
 
-              <!-- Front Left Burner OFF Overlay (shown when Knob 1 is turned off) -->
-              <div class="t3-food-burner-off-fl" id="t3FoodBurnerOffFL" hidden aria-hidden="true">
-                <img src="./assets/task3c/burner-front-left-off.png" alt="" class="t3-food-burner-off-img">
-              </div>
+              <!-- State flags (hidden = that burner's knob is ON); also hide the tiles/icons below -->
+              <div class="t3-food-burner-off-rl" id="t3FoodBurnerOffRL" hidden aria-hidden="true"></div>
+              <div class="t3-food-burner-off-fl" id="t3FoodBurnerOffFL" hidden aria-hidden="true"></div>
+
+              <!-- Running tiles (Figma "text tile": #61646B 20% + background blur) -->
+              <div class="t3-food-status-card t3-food-status-card-rl" aria-hidden="true"></div>
+              <div class="t3-food-status-card t3-food-status-card-fl" aria-hidden="true"></div>
 
               <!-- Burner mode icons: Rear Left temperature, Front Left food (steak) -->
               <img class="t3-mode-icon t3-mode-icon-rl" src="./assets/burner-modes/burner-mode-temperature.png" alt="" aria-hidden="true">
@@ -2080,7 +2080,8 @@
 
               <!-- Rear Left Burner Readout -->
               <div class="t3-burner-status-temp-display" id="t3FoodBurnerStatusTempDisplay">
-                <span class="t3-burner-status-temp-val" id="t3FoodBurnerStatusTemp1">350°F</span>
+                <span class="t3-food-status-label">Temperature</span>
+                <span class="t3-food-status-value" id="t3FoodBurnerStatusTemp1">375°F</span>
               </div>
               <!-- Front Left Food Burner Dynamic Readout -->
               <div class="t3-food-burner-status-fl-text" id="t3FoodBurnerStatusFLText">
@@ -2095,7 +2096,7 @@
 
             <!-- 16. SCREEN: 3E-TECHNIQUE-PREHEAT (CARAMELIZE PREHEATING - FIGMA 2348:17716) -->
             <div class="t3-screen" id="t3ScreenTechniquePreheat" hidden>
-              <img class="t3-screen-bg" src="./assets/task3c/2348_17716_clean.png" alt="Technique Preheating">
+              <img class="t3-screen-bg" src="./assets/task3c/2348_17716_clean_nopill.png" alt="Technique Preheating">
               <img class="t3-mini-mode-icon t3-mini-icon-tech" src="./assets/burner-modes/burner-mode-technique.png" alt="" aria-hidden="true">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromTechPreheat" aria-label="Back to Cooktop"></button>
@@ -2109,7 +2110,7 @@
 
             <!-- 17. SCREEN: 3E-TECHNIQUE-COMPLETE (CARAMELIZE PREHEATED - FIGMA 2348:17836) -->
             <div class="t3-screen" id="t3ScreenTechniqueComplete" hidden>
-              <img class="t3-screen-bg" src="./assets/task3c/2348_17836_clean.png" alt="Technique Preheated">
+              <img class="t3-screen-bg" src="./assets/task3c/2348_17836_clean_nopill.png" alt="Technique Preheated">
               <img class="t3-mini-mode-icon t3-mini-icon-tech" src="./assets/burner-modes/burner-mode-technique.png" alt="" aria-hidden="true">
               <!-- Back button (< Cooktop) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromTechComplete" aria-label="Back to Cooktop"></button>
@@ -2240,6 +2241,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261130-155500"></script>
+  <script src="./app.js?v=20261130-165549"></script>
 </body>
 </html>

@@ -1745,9 +1745,11 @@
 
     // Top status bar visibility (Figma 2323:15134, 3198:22619) - 48px tall status bar on pancakes config screens (bg_purple.png lacks baked status bar)
     const needsTopStatus = (
-      stage.startsWith("pancakes") &&
-      stage !== "pancakesPreheat" &&
-      stage !== "guidedCooking"
+      (stage.startsWith("pancakes") &&
+        stage !== "pancakesPreheat" &&
+        stage !== "guidedCooking") ||
+      // These backgrounds had their (misplaced) status cluster erased: use the live status bar
+      ["preheat", "completed", "foodPreheat", "foodComplete", "techniquePreheat", "techniqueComplete"].includes(stage)
     );
     if (els.topStatus) {
       els.topStatus.hidden = !needsTopStatus;
@@ -1888,6 +1890,9 @@
     if (stage === "beefMenu") {
       clearT3Timers();
       state.task3Mode = "food";
+      if (els.t3BeefBgImg && /beef_bg_clean_burner/.test(els.t3BeefBgImg.src)) {
+        els.t3BeefBgImg.src = isT3KnobOn(2) ? "./assets/task3c/beef_bg_clean_burner_nopill.png" : "./assets/task3c/beef_bg_clean_burner_rloff.png";
+      }
       if (typeof window.__updateBeefMenuUI === "function") {
         window.__updateBeefMenuUI();
       }
@@ -1895,7 +1900,7 @@
     if (stage === "foodBurnerStatus") {
       clearT3Timers();
       const targetTemp = state.task3TargetTemp || 350;
-      if (els.t3FoodBurnerStatusTemp1) els.t3FoodBurnerStatusTemp1.textContent = `${targetTemp}°F`;
+      if (els.t3FoodBurnerStatusTemp1) els.t3FoodBurnerStatusTemp1.textContent = `${t3BurnerTargetTemps[2] || targetTemp}°F`;
       // Food Burner Status (Figma 2327:15934) shows each burner exactly as its knob is (never forced on)
       if (isT3KnobOn(2)) currentT3BurnerLevels[2] = "prc";
       if (isT3KnobOn(1)) currentT3BurnerLevels[1] = "prc";
@@ -6495,17 +6500,18 @@
 
       if (els.t3BeefBgImg) {
         if (currentBeefTab === "burner") {
-          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_burner.png";
+          // Rear Left drawn as running only when its knob is really on
+          els.t3BeefBgImg.src = isT3KnobOn(2) ? "./assets/task3c/beef_bg_clean_burner_nopill.png" : "./assets/task3c/beef_bg_clean_burner_rloff.png";
         } else if (currentBeefTab === "type") {
-          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_type.png";
+          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_type_nopill.png";
         } else if (currentBeefTab === "doneness") {
-          els.t3BeefBgImg.src = isDonenessDesc ? "./assets/task3c/beef_bg_clean_doneness_desc.png" : "./assets/task3c/beef_bg_clean_doneness_img.png";
+          els.t3BeefBgImg.src = isDonenessDesc ? "./assets/task3c/beef_bg_clean_doneness_desc_nopill.png" : "./assets/task3c/beef_bg_clean_doneness_img_nopill.png";
         } else if (currentBeefTab === "thickness") {
-          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_thickness.png";
+          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_thickness_nopill.png";
         } else if (currentBeefTab === "cookware") {
-          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_cookware.png";
+          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_cookware_nopill.png";
         } else if (currentBeefTab === "tips") {
-          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_tips.png";
+          els.t3BeefBgImg.src = "./assets/task3c/beef_bg_clean_tips_nopill.png";
         }
       }
 
