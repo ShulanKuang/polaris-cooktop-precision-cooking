@@ -7388,11 +7388,11 @@
 
     const donenessScroller = setupNaturalInertiaCarousel(els.t3PancakesDonenessCarousel, pancakeDonenessDots, (dotIdx) => {
       if (pancakeDonenessCards[dotIdx]) {
-        selectDonenessCard(pancakeDonenessCards[dotIdx], dotIdx, false);
+        selectPancakeDonenessCard(pancakeDonenessCards[dotIdx], dotIdx, false);
       }
     });
 
-    function selectDonenessCard(card, idx, smoothScroll = true) {
+    function selectPancakeDonenessCard(card, idx, smoothScroll = true) {
       pancakeDonenessCards.forEach(c => c.classList.remove("is-selected"));
       card.classList.add("is-selected");
       currentPancakeDoneness = card.dataset.doneness || "Fluffy";
@@ -7412,7 +7412,7 @@
         if (donenessScroller && donenessScroller.hasDragged) return;
         e.stopPropagation();
         playSound("touch");
-        selectDonenessCard(card, idx, true);
+        selectPancakeDonenessCard(card, idx, true);
       });
     });
 
