@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261130-152509">
+  <link rel="stylesheet" href="./styles.css?v=20261130-152920">
 </head>
 <body>
   <div class="test-environment">
@@ -1487,7 +1487,7 @@
               <!-- Screen Background (Purple gradient from Figma e649d14363ebe7bad0e1f7c69ca6e959033f007a) -->
               <img class="t3-screen-bg" src="./assets/task3c/pancakes/bg_purple.png" alt="Pancakes Mode Background">
 
-              <!-- Sidepanel Drawer: 4 Tiles (Doneness, Burner, Cooking Tips, Cookware) -->
+              <!-- Sidepanel Drawer: 4 Tiles (Doneness, Cooking Tips, Cookware, Burner) -->
               <div class="t3-drawer-collapsible">
                 <div class="t3-drawer-content">
                   <!-- Pinned Header: Back button + 5-Burner layout icon -->
@@ -1503,19 +1503,19 @@
                       <span class="t3-drawer-tile-label">Doneness</span>
                       <span class="t3-drawer-tile-val" id="t3PancakesValDoneness">Golden</span>
                     </button>
-                    <!-- Tile 2: Burner -->
-                    <button type="button" class="t3-drawer-tile" id="t3TileBurner" data-pancake-view="burner" aria-label="Burner: Front Left">
-                      <span class="t3-drawer-tile-label">Burner</span>
-                      <span class="t3-drawer-tile-val" id="t3PancakesValBurner">Front Left</span>
-                    </button>
-                    <!-- Tile 3: Cooking Tips -->
+                    <!-- Tile 2: Cooking Tips -->
                     <button type="button" class="t3-drawer-tile" id="t3TileTips" data-pancake-view="tips" aria-label="Cooking Tips">
                       <span class="t3-drawer-tile-label">Cooking Tips</span>
                     </button>
-                    <!-- Tile 4: Cookware -->
+                    <!-- Tile 3: Cookware -->
                     <button type="button" class="t3-drawer-tile" id="t3TileCookware" data-pancake-view="cookware" aria-label="Cookware: Cast Iron">
                       <span class="t3-drawer-tile-label">Cookware</span>
                       <span class="t3-drawer-tile-val" id="t3PancakesValCookware">Cast Iron</span>
+                    </button>
+                    <!-- Tile 4: Burner -->
+                    <button type="button" class="t3-drawer-tile" id="t3TileBurner" data-pancake-view="burner" aria-label="Burner: Front Left">
+                      <span class="t3-drawer-tile-label">Burner</span>
+                      <span class="t3-drawer-tile-val" id="t3PancakesValBurner">Front Left</span>
                     </button>
                   </div>
                 </div>
@@ -2234,6 +2234,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261130-152509"></script>
+  <script src="./app.js?v=20261130-152920"></script>
 </body>
 </html>

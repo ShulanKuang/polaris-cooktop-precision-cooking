@@ -7881,3 +7881,14 @@ body.is-test-mode .test-mode-exit-hotspot {
 #t3PancakesBurnerTile {
   z-index: 23;
 }
+
+/* Pancakes side panel: no visible scrollbar, still drag/swipe-scrollable vertically */
+.t3-pancakes-drawer-tiles {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+}
+.t3-pancakes-drawer-tiles::-webkit-scrollbar {
+  display: none;
+  width: 0 !important;
+  height: 0 !important;
+}
