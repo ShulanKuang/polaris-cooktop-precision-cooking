@@ -615,18 +615,13 @@
   };
 
   // CLOCK SYNC
+  // Fixed prototype time: every other screen has 10:32 AM baked into its status bar
   function updateClock() {
-    const now = new Date();
-    let hours = now.getHours();
-    const minutes = String(now.getMinutes()).padStart(2, "0");
-    const ampm = hours >= 12 ? "PM" : "AM";
-    hours = hours % 12 || 12;
     if (els.clockReadout) {
-      els.clockReadout.textContent = `${hours}:${minutes} ${ampm}`;
+      els.clockReadout.textContent = "10:32 AM";
     }
   }
   updateClock();
-  setInterval(updateClock, 30000);
 
   // TASK DESCRIPTIONS CHEAT SHEET
   const TASK_INFO = {
