@@ -1593,7 +1593,7 @@
     updateNavbarState();
   }
 
-  function showT3Screen(stage) {
+  function showT3ScreenInstant(stage) {
     if (state.currentTask === 1) {
       state.currentTask = 3;
       if (state.shutterTimer) {
@@ -2924,7 +2924,178 @@
 
   let t3NavSeq = 0;
 
+  // ==========================================================================
+  // SMART ANIMATE for screen switches (Figma-style)
+  // Every switch through showT3Screen() animates instead of cutting:
+  //  - layers that exist on both screens at the same spot (side menu, burner name/icon,
+  //    back button, status...) stay perfectly still
+  //  - layers that exist on both but moved glide to their new spot
+  //  - the side-menu highlight pill slides to the newly selected item
+  //  - the new background dissolves in over the old one; new-only content fades up
+  // ==========================================================================
+  const T3_SA_MS = 340;
+  const T3_SA_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  let t3SaCleanup = null;
+
+  function finishT3SmartSwitch() {
+    if (t3SaCleanup) t3SaCleanup();
+  }
+  window.finishT3SmartSwitch = finishT3SmartSwitch;
+
+  function visibleT3Screens() {
+    return els.viewTask3 && !els.viewTask3.hidden
+      ? [...els.viewTask3.querySelectorAll(".t3-screen")].filter(sc => !sc.hidden)
+      : [];
+  }
+
+  function t3SaKey(el) {
+    const cls = (el.className && typeof el.className === "string") ? el.className.split(/\s+/)[0] : "";
+    const text = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    return el.tagName + "|" + (el.id ? "" : cls) + "|" + text;
+  }
+
+  function isT3SaVisible(el) {
+    if (el.hidden) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function runT3SmartSwitch(from, to) {
+    finishT3SmartSwitch();
+    // Another animation already owns these screens -> leave it alone
+    if ([from, to].some(sc => sc.style.transform || sc.style.transition)) return;
+
+    const scale = to.offsetWidth ? to.getBoundingClientRect().width / to.offsetWidth : 1;
+    const toBg = to.querySelector(":scope > .t3-screen-bg");
+    const touched = [];        // [el, prop, oldValue]
+    const setStyle = (el, prop, val) => { touched.push([el, prop, el.style[prop]]); el.style[prop] = val; };
+
+    from.hidden = false;
+    setStyle(from, "zIndex", "1");
+    setStyle(from, "pointerEvents", "none");
+    setStyle(to, "zIndex", "2");
+
+    const moved = [], fadeIns = [];
+    if (!toBg) {
+      fadeIns.push(to);
+    } else {
+      const fromKids = [...from.children].filter(el => !el.classList.contains("t3-screen-bg") && isT3SaVisible(el));
+      const pool = new Map();
+      fromKids.forEach(el => {
+        const k = t3SaKey(el);
+        if (!pool.has(k)) pool.set(k, []);
+        pool.get(k).push(el);
+      });
+      fadeIns.push(toBg);
+      [...to.children].forEach(el => {
+        if (el === toBg || !isT3SaVisible(el)) return;
+        const list = pool.get(t3SaKey(el));
+        const twin = list && list.shift();
+        if (!twin) { fadeIns.push(el); return; }
+        const a = twin.getBoundingClientRect(), b = el.getBoundingClientRect();
+        const dx = (a.left - b.left) / scale, dy = (a.top - b.top) / scale;
+        const sameSize = Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;            // shared & still
+        if (sameSize) moved.push([el, dx, dy]); else fadeIns.push(el); // moved -> glide
+      });
+    }
+
+    // Side-menu highlight pill slides between items (Temperature -> Food -> ...)
+    let ghost = null, pillTarget = null;
+    const fromPill = from.querySelector(".pc-side-drawer-nav .pc-drawer-item.is-active");
+    const toPill = to.querySelector(".pc-side-drawer-nav .pc-drawer-item.is-active");
+    if (fromPill && toPill && fromPill.dataset.t3tab !== toPill.dataset.t3tab && isT3SaVisible(fromPill)) {
+      const nav = toPill.parentElement;
+      const pcs = getComputedStyle(toPill);
+      ghost = document.createElement("div");
+      ghost.className = "t3-sa-pill";
+      Object.assign(ghost.style, {
+        left: fromPill.offsetLeft + "px", top: fromPill.offsetTop + "px",
+        width: fromPill.offsetWidth + "px", height: fromPill.offsetHeight + "px",
+        borderRadius: pcs.borderRadius, background: pcs.backgroundColor
+      });
+      nav.insertBefore(ghost, nav.firstChild);
+      pillTarget = toPill;
+      setStyle(fromPill, "background", "transparent");
+      setStyle(fromPill, "color", "#ffffff");
+      setStyle(toPill, "background", "transparent");
+      setStyle(toPill, "transition", "none");
+      // While the pill slides, labels invert where they overlap it (dark on the pill, white off it)
+      setStyle(nav, "isolation", "isolate");
+      nav.querySelectorAll(".pc-drawer-item").forEach(item => {
+        setStyle(item, "color", "#ffffff");
+        setStyle(item, "mixBlendMode", "difference");
+      });
+    }
+
+    // Start state
+    moved.forEach(([el, dx, dy]) => {
+      setStyle(el, "transition", "none");
+      setStyle(el, "transform", `translate(${dx}px, ${dy}px)`);
+    });
+    fadeIns.forEach(el => {
+      setStyle(el, "transition", "none");
+      setStyle(el, "opacity", "0");
+      if (el !== toBg && el !== to) setStyle(el, "transform", "translateY(10px)");
+    });
+    void to.offsetWidth;
+
+    requestAnimationFrame(() => {
+      moved.forEach(([el]) => {
+        el.style.transition = `transform ${T3_SA_MS}ms ${T3_SA_EASE}`;
+        el.style.transform = "";
+      });
+      fadeIns.forEach(el => {
+        const delay = (el === toBg || el === to) ? 0 : 60;
+        el.style.transition = `opacity ${T3_SA_MS - delay}ms ease ${delay}ms, transform ${T3_SA_MS}ms ${T3_SA_EASE} ${delay}ms`;
+        el.style.opacity = "1";
+        if (el !== toBg && el !== to) el.style.transform = "";
+      });
+      if (ghost && pillTarget) {
+        ghost.style.transition = `left ${T3_SA_MS}ms ${T3_SA_EASE}, top ${T3_SA_MS}ms ${T3_SA_EASE}, width ${T3_SA_MS}ms ${T3_SA_EASE}`;
+        ghost.style.left = pillTarget.offsetLeft + "px";
+        ghost.style.top = pillTarget.offsetTop + "px";
+        ghost.style.width = pillTarget.offsetWidth + "px";
+
+      }
+    });
+
+    const timer = setTimeout(() => finishT3SmartSwitch(), T3_SA_MS + 60);
+    const stageAtStart = t3Stage;
+    t3SaCleanup = () => {
+      clearTimeout(timer);
+      t3SaCleanup = null;
+      if (ghost) ghost.remove();
+      for (let i = touched.length - 1; i >= 0; i--) {
+        const [el, prop, val] = touched[i];
+        el.style[prop] = val;
+      }
+      // the outgoing screen goes away unless something else re-showed it meanwhile
+      if (t3Stage === stageAtStart) from.hidden = true;
+    };
+  }
+
+  // Public screen switcher: instant state change + smart-animate visuals
+  let t3SaSuppress = 0;
+  function showT3Screen(stage) {
+    finishT3SmartSwitch(); // a quick second tap settles the previous switch first
+    const before = visibleT3Screens();
+    showT3ScreenInstant(stage);
+    if (t3SaSuppress > 0 || before.length !== 1) return;
+    const after = visibleT3Screens();
+    if (after.length !== 1 || after[0] === before[0]) return;
+    runT3SmartSwitch(before[0], after[0]);
+  }
+  // For transitions that run their own animation (digipad, slides)
+  function showT3ScreenNoAnim(stage) {
+    t3SaSuppress++;
+    try { showT3ScreenInstant(stage); } finally { t3SaSuppress--; }
+  }
+
   function slideTransition(outgoingScreen, incomingScreen, direction = "left", onComplete) {
+    finishT3SmartSwitch();
     const navSeq = ++t3NavSeq;
     updateT3PcBurnerIdentity();
     ensureNavbarVisible();
@@ -3057,6 +3228,7 @@
   // Content-only slide transition between Precision Cooking tabs (Temperature, Food, Technique)
   let isT3ContentTransitioning = false;
   function contentSlideTransition(fromKey, toKey, onComplete = null) {
+    finishT3SmartSwitch();
     if (fromKey === toKey) return;
     if (isT3ContentTransitioning) return;
     isT3ContentTransitioning = true;
@@ -4113,6 +4285,7 @@
   }
 
   function runT3SmartAnimate(fromScreen, toScreen, pairs, fromRects, fadeIns, pickerContainer) {
+    finishT3SmartSwitch();
     if (!fromScreen || !toScreen || fromScreen === toScreen) return;
     if (t3SmartCleanup) t3SmartCleanup();
     const toStage = t3Stage;
@@ -4212,7 +4385,7 @@
     const pairs = canAnimate ? smartPairs(from, to) : [];
     const fromRects = pairs.map(([f]) => f.getBoundingClientRect());
 
-    showT3Screen("digipad");
+    showT3ScreenNoAnim("digipad");
 
     if (canAnimate) {
       runT3SmartAnimate(from.screen, to.screen, pairs, fromRects, [to.keys].filter(Boolean), null);
@@ -4233,7 +4406,7 @@
     const fromEls = [from.start, from.toggle, from.num, from.unit];
     const fromRects = fromEls.map(el => (el ? el.getBoundingClientRect() : null));
 
-    showT3Screen(targetStage);
+    showT3ScreenNoAnim(targetStage);
     if (targetStage === "tempRun") scrollToT3RunTemp(temp, false);
     else scrollToT3Temp(temp, false);
     requestAnimationFrame(() => {
@@ -5722,6 +5895,7 @@
     };
 
     transitionTemperatureToCookware = function(source) {
+      finishT3SmartSwitch();
       if (isCookwareTransitioning) return;
       isCookwareTransitioning = true;
       playSound("touch");
@@ -5780,6 +5954,7 @@
     };
 
     transitionCookwareToTemperature = function() {
+      finishT3SmartSwitch();
       if (isCookwareTransitioning) return;
       isCookwareTransitioning = true;
       playSound("touch");

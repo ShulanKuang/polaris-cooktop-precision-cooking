@@ -7650,3 +7650,34 @@ body.is-test-mode .test-mode-exit-hotspot {
 .t3-picker-item.is-active + .t3-picker-item.is-neighbor-1 .t3-item-num {
   transform: translateX(52px);
 }
+
+/* Smart-animate screen switch: sliding side-menu highlight */
+.t3-sa-pill {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Smart-animate: pop-ups and in-screen views appear with a short dissolve instead of a cut */
+@keyframes t3SaFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes t3SaFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes t3SaPop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.t3-pancakes-view:not([hidden]),
+.t3-tips-subpanel:not([hidden]) {
+  animation: t3SaFadeUp 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.t3-guided-modal-backdrop:not([hidden]) {
+  animation: t3SaFade 0.24s ease both;
+}
+.t3-guided-modal-backdrop:not([hidden]) .t3-guided-modal-card {
+  animation: t3SaPop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
