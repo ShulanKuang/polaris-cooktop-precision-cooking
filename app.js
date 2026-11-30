@@ -2127,6 +2127,16 @@
         } else {
           updateStrip(11);
           rollers.forEach(r => r.classList.add("is-active"));
+          // Precision cooking is on: show the confirmed state (light disc, dark thermometer icon)
+          // unless this knob's magenta intro arc is still running.
+          const t = t3BurnerArcTimers[i];
+          const arcRunning = Boolean(t && (t.preArc || t.arc));
+          if (!arcRunning) {
+            rollers.forEach(r => {
+              r.classList.add("is-prc-mode", "is-confirmed");
+              r.classList.remove("has-arc", "is-arcing");
+            });
+          }
         }
       }
     });
