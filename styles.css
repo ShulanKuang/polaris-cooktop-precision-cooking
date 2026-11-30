@@ -6965,10 +6965,11 @@ input,
   position: absolute;
   left: 21px;
   right: 21px;
-  bottom: 21px;
+  top: 71px;
+  height: 86px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   animation: t3CardFadeIn 0.35s ease-out forwards;
 }
 
@@ -6977,6 +6978,7 @@ input,
   font-size: 26px;
   font-weight: 500;
   line-height: 36.4px;
+  letter-spacing: 0.52px;
   color: #ffffff;
   word-break: break-word;
 }
@@ -7720,4 +7722,162 @@ body.is-test-mode .test-mode-exit-hotspot {
 }
 .t3-burner-roller .t3-burner-roller-bg .t3-burner-prc-mask-circle {
   fill: none;
+}
+
+
+/* ==========================================================================
+   STEP-BY-STEP GUIDED COOKING v2 (Figma section 3436:25475, 6 steps)
+   ========================================================================== */
+
+/* "Start Guided Cooking" pill on the Pancakes burner tile (Figma 3549:29546) */
+.t3-pancakes-guided-start-btn {
+  position: absolute;
+  left: 0;
+  top: 107px;
+  width: 300px;
+  height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: #f4f4f2;
+  color: #1f2024;
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: 0.52px;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 10;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, background-color 0.2s ease;
+}
+.t3-pancakes-guided-start-btn img {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
+}
+.t3-pancakes-guided-start-btn:active {
+  transform: scale(0.97);
+  background: #e0e0de;
+}
+
+/* Cards further from the active one fade (Figma: 2 away 75%, 3+ away 50%) */
+.t3-guided-card:not(.is-active) {
+  opacity: var(--card-op, 1);
+}
+.t3-guided-card {
+  transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+              background-color 0.35s ease,
+              border-color 0.35s ease,
+              opacity 0.35s ease;
+}
+
+/* Overcooking: orange 2px border, darker card, red count-up (Figma 3549:28540 / 3549:28719) */
+.t3-guided-card.is-active.is-overcook {
+  border: 2px solid #e75b1f;
+  background: rgba(22, 23, 26, 0.8);
+}
+.t3-guided-overcook {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 31px;
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 31px;
+  color: #e75b1f;
+  font-variant-numeric: tabular-nums;
+  animation: t3CardFadeIn 0.35s ease-out both;
+}
+.t3-guided-overcook[hidden] {
+  display: none !important;
+}
+.t3-guided-card-header-row .t3-guided-card-timer[hidden] {
+  display: none !important;
+}
+.t3-guided-timer-row {
+  justify-content: space-between;
+}
+.t3-guided-timer-icon {
+  width: 24px;
+  height: 23px;
+}
+
+/* Bottom action buttons: centered on the content area like Figma (center x = 467) */
+.t3-guided-actions > .t3-guided-action-btn {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: auto;
+  height: 64px;
+  translate: -50% 0;
+  padding: 0 28px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  font-family: "Profile Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: 0.52px;
+  gap: 8px;
+}
+.t3-guided-actions > .t3-guided-action-btn.has-icon,
+.t3-guided-step4-btns .t3-guided-action-btn.has-icon {
+  padding: 0 20px;
+}
+.t3-guided-action-btn[hidden] {
+  display: none !important;
+}
+.t3-guided-action-btn .t3-guided-btn-icon.is-timer-icon {
+  width: 32px;
+  height: 32px;
+  padding: 1px 0;
+  box-sizing: border-box;
+}
+.t3-guided-action-btn .t3-guided-btn-icon.is-check-icon {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.is-step4-done {
+  left: 50%;
+  width: auto;
+  translate: -50% 0;
+  padding: 0 20px;
+  font-size: 26px;
+  letter-spacing: 0.52px;
+  gap: 8px;
+}
+.is-step4-next {
+  right: 30px;
+  top: 18px;
+  width: 299px;
+  height: 48px;
+  border: 2px solid #ffffff;
+  padding: 0 16px;
+  gap: 8px;
+  font-size: 26px;
+  line-height: 26px;
+  letter-spacing: 0.52px;
+}
+.is-step4-next .t3-guided-btn-icon {
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
+/* The "Start Guided Cooking" pill sits above the burner-mode circle (Figma 3299:24045) */
+#t3PancakesBurnerTile {
+  z-index: 23;
 }

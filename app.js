@@ -575,31 +575,18 @@
     t3GuidedCardPreheat: document.getElementById("t3GuidedCardPreheat"),
     t3GuidedPreheatInfo: document.getElementById("t3GuidedPreheatInfo"),
     t3GuidedPreheatFill: document.getElementById("t3GuidedPreheatFill"),
-    t3GuidedCard1: document.getElementById("t3GuidedCard1"),
-    t3GuidedCard2: document.getElementById("t3GuidedCard2"),
-    t3GuidedStartTimer2: document.getElementById("t3GuidedStartTimer2"),
-    t3GuidedTimer2: document.getElementById("t3GuidedTimer2"),
-    t3GuidedTimerVal2: document.getElementById("t3GuidedTimerVal2"),
-    t3GuidedTimerFill2: document.getElementById("t3GuidedTimerFill2"),
-    t3GuidedCard2Text: document.getElementById("t3GuidedCard2Text"),
-    t3GuidedCard3: document.getElementById("t3GuidedCard3"),
-    t3GuidedStartTimer3: document.getElementById("t3GuidedStartTimer3"),
-    t3GuidedTimer3: document.getElementById("t3GuidedTimer3"),
-    t3GuidedTimerVal3: document.getElementById("t3GuidedTimerVal3"),
-    t3GuidedTimerFill3: document.getElementById("t3GuidedTimerFill3"),
-    t3GuidedCard3Text: document.getElementById("t3GuidedCard3Text"),
-    t3GuidedCard4: document.getElementById("t3GuidedCard4"),
     t3GuidedBtnPreheating: document.getElementById("t3GuidedBtnPreheating"),
     t3GuidedBtnNext: document.getElementById("t3GuidedBtnNext"),
+    t3GuidedBtnStartTimer: document.getElementById("t3GuidedBtnStartTimer"),
+    t3GuidedBtnStartTimerText: document.getElementById("t3GuidedBtnStartTimerText"),
     t3GuidedBtnCooking: document.getElementById("t3GuidedBtnCooking"),
+    t3GuidedBtnFlipped: document.getElementById("t3GuidedBtnFlipped"),
     t3GuidedStep4Btns: document.getElementById("t3GuidedStep4Btns"),
     t3GuidedBtnDone4: document.getElementById("t3GuidedBtnDone4"),
     t3GuidedBtnStartNext4: document.getElementById("t3GuidedBtnStartNext4"),
     t3GuidedDoneModal: document.getElementById("t3GuidedDoneModal"),
     t3GuidedDoneModalBtn: document.getElementById("t3GuidedDoneModalBtn"),
     t3GuidedNextModal: document.getElementById("t3GuidedNextModal"),
-    t3GuidedNextModalCancel: document.getElementById("t3GuidedNextModalCancel"),
-    t3GuidedNextModalConfirm: document.getElementById("t3GuidedNextModalConfirm"),
     t3GuidedHotIndicator: document.getElementById("t3GuidedHotIndicator"),
 
     t3SubflowControls: document.getElementById("t3SubflowControls"),
@@ -1721,6 +1708,8 @@
     }
     if (els.t3ScreenPancakesPreheat) els.t3ScreenPancakesPreheat.hidden = (stage !== "pancakesPreheat");
     if (els.t3ScreenGuidedCooking) els.t3ScreenGuidedCooking.hidden = (stage !== "guidedCooking");
+    // Leaving guided cooking stops its countdown and any overcooking alert/chime
+    if (stage !== "guidedCooking" && typeof clearT3GuidedTimers === "function") clearT3GuidedTimers();
     if (els.t3ScreenBeefMenu) els.t3ScreenBeefMenu.hidden = (stage !== "beefMenu");
     if (els.t3ScreenBeefType) els.t3ScreenBeefType.hidden = (stage !== "beefType");
     if (els.t3ScreenBeefDoneness) els.t3ScreenBeefDoneness.hidden = (stage !== "beefDoneness");
@@ -3659,14 +3648,40 @@
   // ==========================================================================
   // PANCAKES STEP-BY-STEP GUIDED COOKING (FIGMA 3321:34955 & SECTION 3436:25475)
   // ==========================================================================
+  // Steps: 0 Preheat, 1 Clean pan, 2 Butter, 3 Batter + 3 min timer, 4 Flip, 5 Second side + 1 min
+  // timer, 6 Remove and serve. Steps 3/5 must run their timer, which auto-advances to 4/6. Steps 4/6
+  // wait for Flipped / Done; after 5 s with no action they show a red "Overcooking" count-up with a
+  // repeating chime until the user acts.
+  const T3_GUIDED_LAST = 6;
+  const T3_GUIDED_TIMERS = {
+    3: { total: 180, ms: 4500, label: "Start 3 mins timer" },
+    5: { total: 60, ms: 3500, label: "Start 1 min timer" }
+  };
+  const T3_OVERCOOK_STEPS = [4, 6];
+  const T3_OVERCOOK_DELAY_MS = 5000;
+  const T3_OVERCOOK_CHIME_MS = 2200;
   let t3GuidedStep = 1;
+  let t3GuidedPhase = "idle"; // idle | running (preheat/countdown) | waiting | overcook
   let t3GuidedInterval = null;
+  let t3OvercookDelay = null;
+  let t3OvercookTick = null;
+  let t3OvercookChime = null;
 
   function clearT3GuidedTimers() {
-    if (t3GuidedInterval) {
-      clearInterval(t3GuidedInterval);
-      t3GuidedInterval = null;
-    }
+    if (t3GuidedInterval) { clearInterval(t3GuidedInterval); t3GuidedInterval = null; }
+    if (t3OvercookDelay) { clearTimeout(t3OvercookDelay); t3OvercookDelay = null; }
+    if (t3OvercookTick) { clearInterval(t3OvercookTick); t3OvercookTick = null; }
+    if (t3OvercookChime) { clearInterval(t3OvercookChime); t3OvercookChime = null; }
+    t3GuidedPhase = "idle";
+  }
+
+  function formatGuidedClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function getGuidedCard(step) {
+    return step === 0 ? els.t3GuidedCardPreheat : document.getElementById(`t3GuidedCard${step}`);
   }
 
   let isMouseDragging = false;
@@ -3697,20 +3712,12 @@
       if (onDone) onDone();
       return;
     }
-
     isSmoothScrolling = true;
     const startTime = performance.now();
-
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
-
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
     function stepAnim(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      const ease = easeOutCubic(progress);
-      vp.scrollLeft = startLeft + distance * ease;
-
+      const progress = Math.min(1, (currentTime - startTime) / duration);
+      vp.scrollLeft = startLeft + distance * easeOutCubic(progress);
       if (progress < 1) {
         cardMomentumRaf = requestAnimationFrame(stepAnim);
       } else {
@@ -3723,15 +3730,33 @@
     cardMomentumRaf = requestAnimationFrame(stepAnim);
   }
 
+  function guidedScrollFor(step) {
+    return (step <= 1) ? 0 : (step - 1) * 92;
+  }
+
   function scrollGuidedCardIntoView(step, smooth = true) {
     if (!els.t3GuidedViewport) return;
-    const targetScroll = (step <= 1) ? 0 : (step - 1) * 92;
+    const targetScroll = guidedScrollFor(step);
     if (smooth) {
       smoothScrollGuidedViewport(targetScroll, 500);
     } else {
       cancelCardMomentum();
       els.t3GuidedViewport.scrollLeft = targetScroll;
     }
+  }
+
+  // Cards can be swiped/tapped BACK to an earlier step (that step restarts), never forward:
+  // moving forward is done with the step's own button (Next / timer / Flipped).
+  function canGuidedGoBack() {
+    return t3GuidedStep >= 2 && t3GuidedPhase !== "running";
+  }
+
+  function goBackToGuidedStep(target) {
+    if (!canGuidedGoBack() || target < 1 || target >= t3GuidedStep) return false;
+    clearT3GuidedTimers();
+    setGuidedStep(target, "idle", true);
+    playSound("touch");
+    return true;
   }
 
   function setupGuidedCardsScroll() {
@@ -3744,47 +3769,7 @@
     }
 
     function snapToActiveCard(smooth = true) {
-      if (!vp) return;
-      const targetScroll = (t3GuidedStep <= 1) ? 0 : (t3GuidedStep - 1) * 92;
-      if (smooth) {
-        smoothScrollGuidedViewport(targetScroll, 500);
-      } else {
-        cancelCardMomentum();
-        vp.scrollLeft = targetScroll;
-      }
-    }
-
-    function checkAndExpandCenterCard() {
-      if (!vp) return;
-
-      // When in step 0 (Preheat)
-      if (t3GuidedStep === 0) {
-        if (vp.scrollLeft > 46) {
-          setGuidedStep(1, false, false);
-        }
-        return;
-      }
-
-      // Steps 1..4: determine target step from scroll position relative to primary action button
-      // Step 1 center: 0px (range: < 46px)
-      // Step 2 center: 92px (range: 46px .. 138px)
-      // Step 3 center: 184px (range: 138px .. 230px)
-      // Step 4 center: 276px (range: >= 230px)
-      const s = vp.scrollLeft;
-      let targetStep = 1;
-      if (s < 46) {
-        targetStep = 1;
-      } else if (s < 138) {
-        targetStep = 2;
-      } else if (s < 230) {
-        targetStep = 3;
-      } else {
-        targetStep = 4;
-      }
-
-      if (targetStep !== t3GuidedStep && targetStep >= 1 && targetStep <= 4) {
-        setGuidedStep(targetStep, false, false);
-      }
+      scrollGuidedCardIntoView(t3GuidedStep, smooth);
     }
 
     function onDragStart(clientX) {
@@ -3802,258 +3787,160 @@
       if (!isMouseDragging || !vp) return;
       const now = performance.now();
       const diff = clientX - cardScrollStartX;
-      const scale = getAppScale();
-
-      if (Math.abs(diff) > 4) {
-        hasCardDragged = true;
-      }
-
-      // Weight / dampen the drag motion so it feels tactile, steady, and deliberate
-      // DRAG_FACTOR = 0.60 means ~150px of finger movement corresponds to ~90px (1 card) of layout scroll
+      if (Math.abs(diff) > 4) hasCardDragged = true;
       const DRAG_FACTOR = 0.60;
-      const scaledDiff = (diff / scale) * DRAG_FACTOR;
-
-      let newScroll = cardScrollStartLeft - scaledDiff;
-
-      // Single-gesture pagination boundary constraint:
-      // Each swipe should only advance or rewind by at most 1 step relative to dragStartStep
-      const minAllowedStep = Math.max(1, dragStartStep - 1);
-      const maxAllowedStep = Math.min(4, dragStartStep + 1);
-      const minAllowedScroll = (minAllowedStep - 1) * 92;
-      const maxAllowedScroll = (maxAllowedStep - 1) * 92;
-
-      // Apply soft rubber-banding beyond the 1-step boundaries
+      let newScroll = cardScrollStartLeft - (diff / getAppScale()) * DRAG_FACTOR;
+      // Only one step back is reachable per swipe; forward and locked steps rubber-band.
+      const minAllowedScroll = canGuidedGoBack() ? guidedScrollFor(dragStartStep - 1) : guidedScrollFor(dragStartStep);
+      const maxAllowedScroll = guidedScrollFor(dragStartStep);
       if (newScroll < minAllowedScroll) {
         newScroll = minAllowedScroll + (newScroll - minAllowedScroll) * 0.25;
       } else if (newScroll > maxAllowedScroll) {
         newScroll = maxAllowedScroll + (newScroll - maxAllowedScroll) * 0.25;
       }
-
       vp.scrollLeft = newScroll;
-
       cardVelocitySamples.push({ x: clientX, t: now });
-      const cutoff = now - 80;
-      while (cardVelocitySamples.length > 1 && cardVelocitySamples[0].t < cutoff) {
+      while (cardVelocitySamples.length > 1 && cardVelocitySamples[0].t < now - 80) {
         cardVelocitySamples.shift();
       }
-
-      checkAndExpandCenterCard();
     }
 
     function onDragEnd() {
       if (!isMouseDragging || !vp) return;
       isMouseDragging = false;
-
-      if (hasCardDragged) {
-        const now = performance.now();
-        const cutoff = now - 80;
-        while (cardVelocitySamples.length > 1 && cardVelocitySamples[0].t < cutoff) {
-          cardVelocitySamples.shift();
-        }
-
-        let velocity = 0;
-        if (cardVelocitySamples.length >= 2) {
-          const first = cardVelocitySamples[0];
-          const last = cardVelocitySamples[cardVelocitySamples.length - 1];
-          const dt = last.t - first.t;
-          if (dt > 8) {
-            const scale = getAppScale();
-            velocity = -(last.x - first.x) / dt / scale;
-          }
-        }
-
-        const FLICK_VELOCITY_THRESHOLD = 0.35;
-        let targetStep = dragStartStep;
-
-        if (Math.abs(velocity) > FLICK_VELOCITY_THRESHOLD) {
-          // Intentional flick gesture: advance or rewind by exactly 1 step
-          if (velocity > FLICK_VELOCITY_THRESHOLD) {
-            targetStep = Math.min(4, dragStartStep + 1);
-          } else {
-            targetStep = Math.max(1, dragStartStep - 1);
-          }
-        } else {
-          // Slow drag release: choose the nearest step based on scroll position
-          const s = vp.scrollLeft;
-          if (s < 46) {
-            targetStep = 1;
-          } else if (s < 138) {
-            targetStep = 2;
-          } else if (s < 230) {
-            targetStep = 3;
-          } else {
-            targetStep = 4;
-          }
-          // Clamp targetStep to 1 step relative to dragStartStep
-          targetStep = Math.max(Math.max(1, dragStartStep - 1), Math.min(Math.min(4, dragStartStep + 1), targetStep));
-        }
-
-        // Apply target step and smooth scroll glide
-        clearT3GuidedTimers();
-        setGuidedStep(targetStep, false, true);
-
-        setTimeout(() => {
-          hasCardDragged = false;
-        }, 120);
-      } else {
-        // If no drag occurred (tap), snap neatly
+      if (!hasCardDragged) {
+        snapToActiveCard(true);
+        return;
+      }
+      let velocity = 0;
+      if (cardVelocitySamples.length >= 2) {
+        const first = cardVelocitySamples[0];
+        const last = cardVelocitySamples[cardVelocitySamples.length - 1];
+        const dt = last.t - first.t;
+        if (dt > 8) velocity = -(last.x - first.x) / dt / getAppScale();
+      }
+      const pulledBack = velocity < -0.35 || vp.scrollLeft < guidedScrollFor(dragStartStep) - 46;
+      if (!(pulledBack && goBackToGuidedStep(dragStartStep - 1))) {
         snapToActiveCard(true);
       }
+      setTimeout(() => { hasCardDragged = false; }, 120);
     }
 
-    // Scroll listener for trackpad / native wheel scrolling
+    // Trackpad / wheel scrolling: settle back onto the active card
     let scrollSettleTimer = null;
     vp.addEventListener("scroll", () => {
       if (isMouseDragging || isSmoothScrolling) return;
-      checkAndExpandCenterCard();
       clearTimeout(scrollSettleTimer);
       scrollSettleTimer = setTimeout(() => {
-        if (!isMouseDragging && !isSmoothScrolling) {
-          snapToActiveCard(true);
-        }
+        if (!isMouseDragging && !isSmoothScrolling) snapToActiveCard(true);
       }, 120);
     }, { passive: true });
 
-    // Mouse drag events
     vp.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
-      if (e.target.closest("#t3GuidedStartTimer2") || e.target.closest("#t3GuidedStartTimer3")) return;
       onDragStart(e.clientX);
     });
-
     window.addEventListener("mousemove", (e) => {
-      if (isMouseDragging) {
-        onDragMove(e.clientX);
-      }
+      if (isMouseDragging) onDragMove(e.clientX);
     });
-
     window.addEventListener("mouseup", () => {
-      if (isMouseDragging) {
-        onDragEnd();
-      }
+      if (isMouseDragging) onDragEnd();
     });
-
-    // Native Touch drag events for iPad Pro
     vp.addEventListener("touchstart", (e) => {
-      if (e.touches && e.touches.length === 1) {
-        if (e.target.closest("#t3GuidedStartTimer2") || e.target.closest("#t3GuidedStartTimer3")) return;
-        onDragStart(e.touches[0].clientX);
-      }
+      if (e.touches && e.touches.length === 1) onDragStart(e.touches[0].clientX);
     }, { passive: true });
-
     window.addEventListener("touchmove", (e) => {
-      if (isMouseDragging && e.touches && e.touches.length === 1) {
-        onDragMove(e.touches[0].clientX);
-      }
+      if (isMouseDragging && e.touches && e.touches.length === 1) onDragMove(e.touches[0].clientX);
     }, { passive: true });
-
     window.addEventListener("touchend", () => {
-      if (isMouseDragging) {
-        onDragEnd();
-      }
+      if (isMouseDragging) onDragEnd();
     });
-
     window.addEventListener("touchcancel", () => {
-      if (isMouseDragging) {
-        onDragEnd();
-      }
+      if (isMouseDragging) onDragEnd();
     });
   }
 
-  function setGuidedStep(step, isRunning = false, shouldScroll = true) {
+  // phase: "idle" | "running" | "waiting" | "overcook" (true/false accepted for older callers)
+  function setGuidedStep(step, phase = "idle", shouldScroll = true) {
+    if (phase === true) phase = "running";
+    if (phase === false || phase == null) phase = "idle";
+    step = Math.max(0, Math.min(T3_GUIDED_LAST, step));
     t3GuidedStep = step;
-    if (els.t3GuidedTrack) {
-      els.t3GuidedTrack.setAttribute("data-step", String(step));
+    t3GuidedPhase = phase;
+    if (els.t3GuidedTrack) els.t3GuidedTrack.setAttribute("data-step", String(step));
+
+    for (let s = 0; s <= T3_GUIDED_LAST; s++) {
+      const card = getGuidedCard(s);
+      if (!card) continue;
+      card.classList.toggle("is-active", s === step);
+      card.classList.toggle("is-overcook", s === step && phase === "overcook");
+      // Figma: neighbouring cards full opacity, two away 75%, three or more away 50%
+      const dist = Math.abs(s - step);
+      card.style.setProperty("--card-op", dist <= 1 ? "1" : (dist === 2 ? "0.75" : "0.5"));
     }
 
-    const cards = [
-      { el: els.t3GuidedCardPreheat, step: 0 },
-      { el: els.t3GuidedCard1, step: 1 },
-      { el: els.t3GuidedCard2, step: 2 },
-      { el: els.t3GuidedCard3, step: 3 },
-      { el: els.t3GuidedCard4, step: 4 }
-    ];
+    if (shouldScroll) scrollGuidedCardIntoView(step, true);
 
-    cards.forEach(({ el, step: s }) => {
-      if (el) {
-        if (s === step) {
-          el.classList.add("is-active");
-        } else {
-          el.classList.remove("is-active");
-        }
+    // Countdown displays (steps 3 and 5)
+    Object.keys(T3_GUIDED_TIMERS).forEach((k) => {
+      const n = Number(k);
+      const box = document.getElementById(`t3GuidedTimer${n}`);
+      const val = document.getElementById(`t3GuidedTimerVal${n}`);
+      const fill = document.getElementById(`t3GuidedTimerFill${n}`);
+      const running = (step === n && phase === "running");
+      if (box) box.hidden = !running;
+      if (!running) {
+        if (val) val.textContent = formatGuidedClock(T3_GUIDED_TIMERS[n].total);
+        if (fill) fill.style.width = "0%";
       }
     });
 
-    if (shouldScroll) {
-      scrollGuidedCardIntoView(step, true);
-    }
+    // Overcooking count-up (steps 4 and 6)
+    T3_OVERCOOK_STEPS.forEach((n) => {
+      const box = document.getElementById(`t3GuidedOvercook${n}`);
+      const val = document.getElementById(`t3GuidedOvercookVal${n}`);
+      const on = (step === n && phase === "overcook");
+      if (box) box.hidden = !on;
+      if (!on && val) val.textContent = "0:00";
+    });
 
-    // Step 0: Preheating
-    if (els.t3GuidedBtnPreheating) {
-      els.t3GuidedBtnPreheating.hidden = (step !== 0);
-    }
-
-    // Step 2: Pour batter (inside-card timer & text)
-    if (els.t3GuidedTimer2 && els.t3GuidedStartTimer2 && els.t3GuidedCard2Text) {
-      if (step === 2 && isRunning === "done") {
-        // Timer finished: keep it on screen at 0:00 with a full bar until the user presses Next
-        els.t3GuidedTimer2.hidden = false;
-        els.t3GuidedStartTimer2.hidden = true;
-        els.t3GuidedCard2Text.textContent = "Done! Press “Next”.";
-        if (els.t3GuidedTimerFill2) els.t3GuidedTimerFill2.style.width = "100%";
-        if (els.t3GuidedTimerVal2) els.t3GuidedTimerVal2.textContent = "0:00";
-      } else if (step === 2 && isRunning) {
-        els.t3GuidedTimer2.hidden = false;
-        els.t3GuidedStartTimer2.hidden = true;
-        els.t3GuidedCard2Text.textContent = "Pour batter. Cook for 3 mins.";
-      } else {
-        els.t3GuidedTimer2.hidden = true;
-        els.t3GuidedStartTimer2.hidden = false;
-        els.t3GuidedCard2Text.textContent = "Pour batter. Cook for 3 mins. Then press “Next”.";
-        if (els.t3GuidedTimerFill2) els.t3GuidedTimerFill2.style.width = "0%";
-        if (els.t3GuidedTimerVal2) els.t3GuidedTimerVal2.textContent = "3:00";
+    const timerStep = Boolean(T3_GUIDED_TIMERS[step]);
+    if (els.t3GuidedBtnPreheating) els.t3GuidedBtnPreheating.hidden = (step !== 0);
+    if (els.t3GuidedBtnNext) els.t3GuidedBtnNext.hidden = !(step === 1 || step === 2);
+    if (els.t3GuidedBtnStartTimer) {
+      els.t3GuidedBtnStartTimer.hidden = !(timerStep && phase !== "running");
+      if (timerStep && els.t3GuidedBtnStartTimerText) {
+        els.t3GuidedBtnStartTimerText.textContent = T3_GUIDED_TIMERS[step].label;
       }
     }
+    if (els.t3GuidedBtnCooking) els.t3GuidedBtnCooking.hidden = !(timerStep && phase === "running");
+    if (els.t3GuidedBtnFlipped) els.t3GuidedBtnFlipped.hidden = (step !== 4);
+    if (els.t3GuidedStep4Btns) els.t3GuidedStep4Btns.hidden = (step !== T3_GUIDED_LAST);
 
-    // Step 3: Flip pancake (inside-card timer & text)
-    if (els.t3GuidedTimer3 && els.t3GuidedStartTimer3 && els.t3GuidedCard3Text) {
-      if (step === 3 && isRunning === "done") {
-        // Timer finished: keep it on screen at 0:00 with a full bar until the user presses Next
-        els.t3GuidedTimer3.hidden = false;
-        els.t3GuidedStartTimer3.hidden = true;
-        els.t3GuidedCard3Text.textContent = "Done! Press “Next”.";
-        if (els.t3GuidedTimerFill3) els.t3GuidedTimerFill3.style.width = "100%";
-        if (els.t3GuidedTimerVal3) els.t3GuidedTimerVal3.textContent = "0:00";
-      } else if (step === 3 && isRunning) {
-        els.t3GuidedTimer3.hidden = false;
-        els.t3GuidedStartTimer3.hidden = true;
-        els.t3GuidedCard3Text.textContent = "Flip pancake. Cook for 1 minute.";
-      } else {
-        els.t3GuidedTimer3.hidden = true;
-        els.t3GuidedStartTimer3.hidden = false;
-        els.t3GuidedCard3Text.textContent = "Flip pancake. Cook for 1 minute. Then press “Next”.";
-        if (els.t3GuidedTimerFill3) els.t3GuidedTimerFill3.style.width = "0%";
-        if (els.t3GuidedTimerVal3) els.t3GuidedTimerVal3.textContent = "1:00";
-      }
-    }
-
-    // Next button: visible on steps 1, 2 (when not running), 3 (when not running)
-    const timerDone = isRunning === "done";
-    const showNext = (step === 1) || (step === 2 && (!isRunning || timerDone)) || (step === 3 && (!isRunning || timerDone));
-    if (els.t3GuidedBtnNext) els.t3GuidedBtnNext.hidden = !showNext;
-
-    // Cooking button: visible on steps 2 & 3 when running
-    const showCooking = (step === 2 || step === 3) && isRunning && !timerDone;
-    if (els.t3GuidedBtnCooking) els.t3GuidedBtnCooking.hidden = !showCooking;
-
-    // Step 4 buttons
-    if (els.t3GuidedStep4Btns) els.t3GuidedStep4Btns.hidden = (step !== 4);
-
-    // Modals hidden when switching steps
     if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = true;
     if (els.t3GuidedNextModal) els.t3GuidedNextModal.hidden = true;
 
     updateScreenBadge("guidedCooking");
+  }
+
+  // Steps 4 / 6: wait for the user; after 5 s start the red overcooking count-up + repeating chime
+  function armGuidedOvercook(step) {
+    clearT3GuidedTimers();
+    setGuidedStep(step, "waiting", true);
+    t3OvercookDelay = setTimeout(() => {
+      t3OvercookDelay = null;
+      if (t3Stage !== "guidedCooking" || t3GuidedStep !== step) return;
+      setGuidedStep(step, "overcook", false);
+      const val = document.getElementById(`t3GuidedOvercookVal${step}`);
+      const startedAt = Date.now();
+      const tick = () => {
+        if (val) val.textContent = formatGuidedClock((Date.now() - startedAt) / 1000);
+      };
+      tick();
+      t3OvercookTick = setInterval(tick, 250);
+      playTimerNotificationSound();
+      t3OvercookChime = setInterval(playTimerNotificationSound, T3_OVERCOOK_CHIME_MS);
+    }, T3_OVERCOOK_DELAY_MS);
   }
 
   function startGuidedCooking(initialStep = 1) {
@@ -4063,73 +3950,52 @@
       t3PancakesPreheatInterval = null;
     }
     showT3Screen("guidedCooking");
-    setGuidedStep(initialStep, false);
+    setGuidedStep(initialStep, "idle");
     playSound("touch");
+    if (initialStep === 0) startGuidedPreheat();
+  }
 
-    if (initialStep === 0) {
-      startGuidedPreheat();
-    }
+  function finishGuidedPreheat() {
+    clearT3GuidedTimers();
+    if (els.t3PancakesBurnerTile) els.t3PancakesBurnerTile.classList.add("is-reached");
+    if (els.t3PancakesPreheatTemp) els.t3PancakesPreheatTemp.textContent = "400°F";
+    setGuidedStep(1, "idle");
   }
 
   function startGuidedPreheat() {
     clearT3GuidedTimers();
-    setGuidedStep(0, true);
+    setGuidedStep(0, "running");
     playSound("toggleOn");
-
     const durationMs = 3500;
     const startTime = Date.now();
-
     t3GuidedInterval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(1.0, elapsed / durationMs);
-      if (els.t3GuidedPreheatFill) {
-        els.t3GuidedPreheatFill.style.width = `${(progress * 100).toFixed(1)}%`;
-      }
-
+      const progress = Math.min(1.0, (Date.now() - startTime) / durationMs);
+      if (els.t3GuidedPreheatFill) els.t3GuidedPreheatFill.style.width = `${(progress * 100).toFixed(1)}%`;
       if (progress >= 1.0) {
-        clearT3GuidedTimers();
         playSound("toggleOn");
-        if (els.t3PancakesBurnerTile) {
-          els.t3PancakesBurnerTile.classList.add("is-reached");
-        }
-        if (els.t3PancakesPreheatTemp) {
-          els.t3PancakesPreheatTemp.textContent = "400°F";
-        }
-        setGuidedStep(1, false);
+        finishGuidedPreheat();
       }
     }, 40);
   }
 
+  // Steps 3 / 5: count down (prototype speed), then chime and move on to the next step by itself
   function startGuidedTimer(step) {
+    const cfg = T3_GUIDED_TIMERS[step];
+    if (!cfg) return;
     clearT3GuidedTimers();
-    setGuidedStep(step, true);
+    setGuidedStep(step, "running", false);
     playSound("touch");
-
-    const totalSeconds = (step === 2) ? 180 : 60; // Step 2: 3 min (3:00), Step 3: 1 min (1:00)
-    const durationMs = (step === 2) ? 4500 : 3500; // prototype speed
+    const val = document.getElementById(`t3GuidedTimerVal${step}`);
+    const fill = document.getElementById(`t3GuidedTimerFill${step}`);
     const startTime = Date.now();
-
     t3GuidedInterval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(1.0, elapsed / durationMs);
-      const remainingSec = Math.max(0, Math.ceil(totalSeconds * (1.0 - progress)));
-
-      const mins = Math.floor(remainingSec / 60);
-      const secs = remainingSec % 60;
-      const valStr = `${mins}:${String(secs).padStart(2, "0")}`;
-
-      if (step === 2) {
-        if (els.t3GuidedTimerFill2) els.t3GuidedTimerFill2.style.width = `${(progress * 100).toFixed(1)}%`;
-        if (els.t3GuidedTimerVal2) els.t3GuidedTimerVal2.textContent = valStr;
-      } else if (step === 3) {
-        if (els.t3GuidedTimerFill3) els.t3GuidedTimerFill3.style.width = `${(progress * 100).toFixed(1)}%`;
-        if (els.t3GuidedTimerVal3) els.t3GuidedTimerVal3.textContent = valStr;
-      }
-
+      const progress = Math.min(1.0, (Date.now() - startTime) / cfg.ms);
+      if (fill) fill.style.width = `${(progress * 100).toFixed(1)}%`;
+      if (val) val.textContent = formatGuidedClock(Math.ceil(cfg.total * (1.0 - progress)));
       if (progress >= 1.0) {
         clearT3GuidedTimers();
         playTimerNotificationSound();
-        setGuidedStep(step, "done", false);
+        armGuidedOvercook(step + 1);
       }
     }, 50);
   }
@@ -7780,98 +7646,73 @@
     // Setup drag/touch horizontal scroll for guided cards viewport
     setupGuidedCardsScroll();
 
-    // Step cards click to switch steps
+    // Tap an earlier step card to go back to it (forward only via the step's button)
     if (els.t3GuidedCards && els.t3GuidedCards.length > 0) {
       els.t3GuidedCards.forEach((card) => {
         card.addEventListener("click", (e) => {
-          if (hasCardDragged) {
-            e.stopPropagation();
-            return;
-          }
-          if (e.target.closest("#t3GuidedStartTimer2") || e.target.closest("#t3GuidedStartTimer3")) {
-            return;
-          }
           e.stopPropagation();
+          if (hasCardDragged) return;
           const targetStep = parseInt(card.getAttribute("data-step"), 10);
-          if (!isNaN(targetStep) && targetStep !== t3GuidedStep) {
-            clearT3GuidedTimers();
-            setGuidedStep(targetStep, false);
-            playSound("touch");
-          }
+          if (!isNaN(targetStep)) goBackToGuidedStep(targetStep);
         });
       });
     }
 
-    // Step 0: Preheating button -> click skips preheat and advances to Step 1
+    // Step 0: Preheating... (researcher shortcut) -> skip preheat, go to Step 1
     if (els.t3GuidedBtnPreheating) {
       els.t3GuidedBtnPreheating.addEventListener("click", (e) => {
         e.stopPropagation();
-        clearT3GuidedTimers();
         playSound("toggleOn");
-        if (els.t3PancakesBurnerTile) {
-          els.t3PancakesBurnerTile.classList.add("is-reached");
-        }
-        if (els.t3PancakesPreheatTemp) {
-          els.t3PancakesPreheatTemp.textContent = "400°F";
-        }
-        setGuidedStep(1, false);
+        finishGuidedPreheat();
       });
     }
 
-    // Step 1, 2, 3: Next button
+    // Steps 1, 2: Next
     if (els.t3GuidedBtnNext) {
       els.t3GuidedBtnNext.addEventListener("click", (e) => {
         e.stopPropagation();
         playSound("touch");
         clearT3GuidedTimers();
-        const nextStep = Math.min(4, t3GuidedStep + 1);
-        setGuidedStep(nextStep, false);
+        setGuidedStep(Math.min(T3_GUIDED_LAST, t3GuidedStep + 1), "idle");
       });
     }
 
-    // Step 2 & 3: Inside-card Start Timer buttons
-    if (els.t3GuidedStartTimer2) {
-      els.t3GuidedStartTimer2.addEventListener("click", (e) => {
+    // Steps 3, 5: Start 3 mins / 1 min timer
+    if (els.t3GuidedBtnStartTimer) {
+      els.t3GuidedBtnStartTimer.addEventListener("click", (e) => {
         e.stopPropagation();
-        startGuidedTimer(2);
-      });
-    }
-    if (els.t3GuidedStartTimer3) {
-      els.t3GuidedStartTimer3.addEventListener("click", (e) => {
-        e.stopPropagation();
-        startGuidedTimer(3);
+        startGuidedTimer(t3GuidedStep);
       });
     }
 
-    // Step 2 & 3: Cooking... button skips timer and restores Next
-    if (els.t3GuidedBtnCooking) {
-      els.t3GuidedBtnCooking.addEventListener("click", (e) => {
+    // Step 4: Flipped -> Step 5 (stops any overcooking alert)
+    if (els.t3GuidedBtnFlipped) {
+      els.t3GuidedBtnFlipped.addEventListener("click", (e) => {
         e.stopPropagation();
+        playSound("touch");
         clearT3GuidedTimers();
-        playSound("toggleOn");
-        setGuidedStep(t3GuidedStep, false);
+        setGuidedStep(5, "idle");
       });
     }
 
-    // Step 4: Done -> shows Enjoy modal (Figma 3451:25661)
+    // Step 6: Done -> stops the alert, shows "Enjoy!" (Figma 3451:25661)
     if (els.t3GuidedBtnDone4) {
       els.t3GuidedBtnDone4.addEventListener("click", (e) => {
         e.stopPropagation();
         playSound("touch");
-        if (els.t3GuidedDoneModal) {
-          els.t3GuidedDoneModal.hidden = false;
-        }
+        clearT3GuidedTimers();
+        setGuidedStep(T3_GUIDED_LAST, "idle", false);
+        if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = false;
       });
     }
 
-    // Step 4: + Start Next One -> shows modal dialog (Figma 3330:37455)
+    // Step 6: + Start Next One -> back to Step 1 "Start with a clean pan." (pan is already hot)
     if (els.t3GuidedBtnStartNext4) {
       els.t3GuidedBtnStartNext4.addEventListener("click", (e) => {
         e.stopPropagation();
-        playSound("touch");
-        if (els.t3GuidedNextModal) {
-          els.t3GuidedNextModal.hidden = false;
-        }
+        playSound("toggleOn");
+        clearT3GuidedTimers();
+        setGuidedStep(1, "idle");
       });
     }
 

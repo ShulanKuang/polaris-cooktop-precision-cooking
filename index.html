@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261130-115253">
+  <link rel="stylesheet" href="./styles.css?v=20261130-143648">
 </head>
 <body>
   <div class="test-environment">
@@ -1844,9 +1844,10 @@
                   </div>
                 </button>
 
-                <!-- Chef Hat Icon Button (48x48) - Starts Guided Cooking (Figma 3345:37922 & 3320:34573) -->
-                <button type="button" class="t3-pancakes-chef-btn" id="t3PancakesChefBtn" aria-label="Start Guided Cooking">
-                  <img src="./assets/task3c/pancakes/chef_button_48.png" alt="Chef Icon" class="t3-pancakes-chef-img">
+                <!-- "Start Guided Cooking" pill (Figma 3549:29546) replaces the chef hat icon button -->
+                <button type="button" class="t3-pancakes-guided-start-btn" id="t3PancakesChefBtn" aria-label="Start Guided Cooking">
+                  <img src="./assets/task3c/pancakes/guided_start_play.svg" alt="" aria-hidden="true">
+                  <span>Start Guided Cooking</span>
                 </button>
               </div>
             </div>
@@ -1854,7 +1855,7 @@
             <!-- SCREEN: 3C-PANCAKES-GUIDED (PANCAKES STEP-BY-STEP GUIDED COOKING - FIGMA 3321:34955 & SECTION 3436:25475) -->
             <div class="t3-screen" id="t3ScreenGuidedCooking" hidden>
               <!-- Clean background with Rail, Status Bar, Header, Pancake Preview, and Burner Badge -->
-              <img class="t3-screen-bg" src="./assets/task3c/pancakes/guided_clean_bg.png" alt="Guided Cooking Background">
+              <img class="t3-screen-bg" src="./assets/task3c/pancakes/guided_clean_bg_v2.png" alt="Guided Cooking Background">
 
               <!-- Cooktop Hot Status Indicator (Figma 3321:34955 / 3321:36716) 12px left of Beta tag -->
               <div class="t3-guided-hot-indicator" id="t3GuidedHotIndicator" aria-label="Cooktop Hot">
@@ -1889,53 +1890,29 @@
                     </div>
                   </div>
 
-                  <!-- Card 1: Add butter to coat pan. (Figma 3321:35633) -->
+                  <!-- Steps 1-6 (Figma section 3436:25475: 3321:35633, 3321:35808, 3321:36584/36458,
+                       3321:36716/3549:28540, 3547:28011, 3547:27864/3549:28719) -->
                   <div class="t3-guided-card" id="t3GuidedCard1" data-step="1">
                     <div class="t3-guided-card-num">1</div>
                     <div class="t3-guided-card-body">
-                      <div class="t3-guided-card-text">Add butter to coat pan. Press “Next” when done.</div>
+                      <div class="t3-guided-card-text">Start with a clean pan.</div>
                     </div>
                   </div>
 
-                  <!-- Card 2: Pour batter. Cook for 3 mins. (Figma 3321:35808 & 3321:36458) -->
                   <div class="t3-guided-card" id="t3GuidedCard2" data-step="2">
                     <div class="t3-guided-card-num">2</div>
-                    <div class="t3-guided-card-header-row">
-                      <!-- Start Timer button inside card (Idle) -->
-                      <button type="button" class="t3-guided-card-timer-btn" id="t3GuidedStartTimer2">
-                        <img src="./assets/task3c/pancakes/guided_timer.svg" alt="" class="t3-guided-timer-btn-icon">
-                        <span>Start Timer</span>
-                      </button>
-                      <!-- Timer countdown display (Running) -->
-                      <div class="t3-guided-card-timer" id="t3GuidedTimer2" hidden>
-                        <div class="t3-guided-timer-row">
-                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
-                          <span class="t3-guided-timer-val" id="t3GuidedTimerVal2">3:00</span>
-                        </div>
-                        <div class="t3-guided-bar-track is-timer-bar">
-                          <div class="t3-guided-bar-fill" id="t3GuidedTimerFill2"></div>
-                        </div>
-                      </div>
-                    </div>
                     <div class="t3-guided-card-body">
-                      <div class="t3-guided-card-text" id="t3GuidedCard2Text">Pour batter. Cook for 3 mins. Then press “Next”.</div>
+                      <div class="t3-guided-card-text">Add butter to the pan.</div>
                     </div>
                   </div>
 
-                  <!-- Card 3: Flip pancake. Cook for 1 minute. (Figma 3321:36584 & 3321:36904) -->
                   <div class="t3-guided-card" id="t3GuidedCard3" data-step="3">
                     <div class="t3-guided-card-num">3</div>
                     <div class="t3-guided-card-header-row">
-                      <!-- Start Timer button inside card (Idle) -->
-                      <button type="button" class="t3-guided-card-timer-btn" id="t3GuidedStartTimer3">
-                        <img src="./assets/task3c/pancakes/guided_timer.svg" alt="" class="t3-guided-timer-btn-icon">
-                        <span>Start Timer</span>
-                      </button>
-                      <!-- Timer countdown display (Running) -->
                       <div class="t3-guided-card-timer" id="t3GuidedTimer3" hidden>
                         <div class="t3-guided-timer-row">
                           <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
-                          <span class="t3-guided-timer-val" id="t3GuidedTimerVal3">1:00</span>
+                          <span class="t3-guided-timer-val" id="t3GuidedTimerVal3">3:00</span>
                         </div>
                         <div class="t3-guided-bar-track is-timer-bar">
                           <div class="t3-guided-bar-fill" id="t3GuidedTimerFill3"></div>
@@ -1943,41 +1920,80 @@
                       </div>
                     </div>
                     <div class="t3-guided-card-body">
-                      <div class="t3-guided-card-text" id="t3GuidedCard3Text">Flip pancake. Cook for 1 minute. Then press “Next”.</div>
+                      <div class="t3-guided-card-text">Pour batter.<br>Cook for 3 mins.</div>
                     </div>
                   </div>
 
-                  <!-- Card 4: Remove pancake and serve. (Figma 3321:36716) -->
                   <div class="t3-guided-card" id="t3GuidedCard4" data-step="4">
                     <div class="t3-guided-card-num">4</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-overcook" id="t3GuidedOvercook4" hidden>
+                        <span class="t3-guided-overcook-label">Overcooking</span>
+                        <span class="t3-guided-overcook-val" id="t3GuidedOvercookVal4">0:00</span>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Flip the pancake now.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" id="t3GuidedCard5" data-step="5">
+                    <div class="t3-guided-card-num">5</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer" id="t3GuidedTimer5" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
+                          <span class="t3-guided-timer-val" id="t3GuidedTimerVal5">1:00</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill" id="t3GuidedTimerFill5"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Cook the second side for 1 min.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" id="t3GuidedCard6" data-step="6">
+                    <div class="t3-guided-card-num">6</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-overcook" id="t3GuidedOvercook6" hidden>
+                        <span class="t3-guided-overcook-label">Overcooking</span>
+                        <span class="t3-guided-overcook-val" id="t3GuidedOvercookVal6">0:00</span>
+                      </div>
+                    </div>
                     <div class="t3-guided-card-body">
                       <div class="t3-guided-card-text">Remove pancake and serve.</div>
                     </div>
                   </div>
+
                 </div>
               </div>
 
-              <!-- Action Buttons Area -->
+              <!-- Action Buttons Area (Figma "button" component: Profile Display 26/26 600, centered) -->
               <div class="t3-guided-actions" id="t3GuidedActions">
-                <!-- Step 0: Preheating... (Disabled Mode, Figma 3321:34971) -->
                 <button type="button" class="t3-guided-action-btn is-disabled is-step-preheating" id="t3GuidedBtnPreheating" hidden>
                   <span>Preheating...</span>
                 </button>
-
-                <!-- Steps 1, 2, 3: Next (Idle) -->
                 <button type="button" class="t3-guided-action-btn is-primary is-step-next" id="t3GuidedBtnNext">
                   <span>Next</span>
                 </button>
-
-                <!-- Steps 2, 3: Cooking... (Disabled Mode, Figma 3321:34971) -->
-                <button type="button" class="t3-guided-action-btn is-disabled is-step-cooking" id="t3GuidedBtnCooking" hidden>
+                <button type="button" class="t3-guided-action-btn is-primary has-icon" id="t3GuidedBtnStartTimer" hidden>
+                  <img src="./assets/task3c/pancakes/guided_timer_dark.svg" alt="" class="t3-guided-btn-icon is-timer-icon">
+                  <span id="t3GuidedBtnStartTimerText">Start 3 mins timer</span>
+                </button>
+                <button type="button" class="t3-guided-action-btn is-disabled has-icon is-step-cooking" id="t3GuidedBtnCooking" hidden>
+                  <img src="./assets/task3c/pancakes/guided_timer_dark.svg" alt="" class="t3-guided-btn-icon is-timer-icon">
                   <span>Cooking...</span>
                 </button>
-
-                <!-- Step 4: Done + Start Next One (Figma 3321:36716) -->
+                <button type="button" class="t3-guided-action-btn is-primary has-icon" id="t3GuidedBtnFlipped" hidden>
+                  <img src="./assets/task3c/pancakes/guided_check.svg" alt="" class="t3-guided-btn-icon is-check-icon">
+                  <span>Flipped</span>
+                </button>
                 <div class="t3-guided-step4-btns" id="t3GuidedStep4Btns" hidden>
-                  <button type="button" class="t3-guided-action-btn is-primary is-step4-done" id="t3GuidedBtnDone4">
-                    <img src="./assets/task3c/pancakes/guided_check.svg" alt="" class="t3-guided-btn-icon">
+                  <button type="button" class="t3-guided-action-btn is-primary has-icon is-step4-done" id="t3GuidedBtnDone4">
+                    <img src="./assets/task3c/pancakes/guided_check.svg" alt="" class="t3-guided-btn-icon is-check-icon">
                     <span>Done</span>
                   </button>
                   <button type="button" class="t3-guided-action-btn is-outline is-step4-next" id="t3GuidedBtnStartNext4">
@@ -2218,6 +2234,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261130-115253"></script>
+  <script src="./app.js?v=20261130-143648"></script>
 </body>
 </html>
