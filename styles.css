@@ -7732,9 +7732,9 @@ body.is-test-mode .test-mode-exit-hotspot {
 /* "Start Guided Cooking" pill on the Pancakes burner tile (Figma 3549:29546) */
 .t3-pancakes-guided-start-btn {
   position: absolute;
-  left: 0;
-  top: 107px;
-  width: 300px;
+  left: 37px;
+  top: 112px;
+  width: 157px;
   height: 32px;
   box-sizing: border-box;
   display: flex;
@@ -7746,10 +7746,10 @@ body.is-test-mode .test-mode-exit-hotspot {
   background: #f4f4f2;
   color: #1f2024;
   font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 500;
-  line-height: 26px;
-  letter-spacing: 0.52px;
+  line-height: 20px;
+  letter-spacing: 0.4px;
   white-space: nowrap;
   cursor: pointer;
   z-index: 10;
