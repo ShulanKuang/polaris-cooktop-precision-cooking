@@ -2018,6 +2018,17 @@
     5: { preArc: null, arc: null, confirm: null, lastConfirmedLevel: null }
   };
 
+  // Pink PRC arc + the matching mask that hides the dashed ring under it: style both together
+  function getT3PrcArcGroup(roller) {
+    const list = [...roller.querySelectorAll(".t3-burner-prc-arc-circle, .t3-burner-prc-mask-circle")];
+    if (!list.length) return null;
+    const style = new Proxy({}, {
+      set(_, k, v) { list.forEach(el => { el.style[k] = v; }); return true; },
+      get(_, k) { return list[0].style[k]; }
+    });
+    return { style, get offsetWidth() { list.forEach(el => el.getBoundingClientRect()); return 0; } };
+  }
+
   function getBurnerCircumference(index) {
     return (index === 4) ? "527.79" : "376.99";
   }
@@ -2140,7 +2151,7 @@
     const fullCirc = getBurnerCircumference(index);
     rollers.forEach(roller => {
       roller.classList.remove("is-prc-mode", "has-arc", "is-arcing", "is-confirmed");
-      const arcCircle = roller.querySelector(".t3-burner-prc-arc-circle");
+      const arcCircle = getT3PrcArcGroup(roller);
       if (arcCircle) {
         arcCircle.style.transition = "none";
         arcCircle.style.strokeDashoffset = fullCirc;
@@ -2175,7 +2186,7 @@
     rollers.forEach(roller => {
       roller.classList.add("is-prc-mode");
       roller.classList.remove("has-arc", "is-arcing", "is-confirmed");
-      const arcCircle = roller.querySelector(".t3-burner-prc-arc-circle");
+      const arcCircle = getT3PrcArcGroup(roller);
       if (arcCircle) {
         arcCircle.style.transition = "none";
         arcCircle.style.strokeDashoffset = fullCirc;
@@ -2191,7 +2202,7 @@
       // Begin 0.8s magenta arc animation from 12 o'clock top point
       rollers.forEach(roller => {
         roller.classList.add("has-arc");
-        const arcCircle = roller.querySelector(".t3-burner-prc-arc-circle");
+        const arcCircle = getT3PrcArcGroup(roller);
         requestAnimationFrame(() => {
           if (!roller.classList.contains("has-arc")) return;
           roller.classList.add("is-arcing");
@@ -2210,7 +2221,7 @@
         rollers.forEach(roller => {
           roller.classList.remove("has-arc", "is-arcing");
           roller.classList.add("is-confirmed");
-          const arcCircle = roller.querySelector(".t3-burner-prc-arc-circle");
+          const arcCircle = getT3PrcArcGroup(roller);
           if (arcCircle) {
             arcCircle.style.transition = "none";
             arcCircle.style.strokeDashoffset = fullCirc;
@@ -2255,7 +2266,7 @@
     const fullCirc = getBurnerCircumference(index);
     rollers.forEach(roller => {
       roller.classList.remove("is-prc-mode", "has-arc", "is-arcing");
-      const arcCircle = roller.querySelector(".t3-burner-prc-arc-circle");
+      const arcCircle = getT3PrcArcGroup(roller);
       if (arcCircle) {
         arcCircle.style.transition = "none";
         arcCircle.style.strokeDashoffset = fullCirc;

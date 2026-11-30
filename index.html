@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261130-110046">
+  <link rel="stylesheet" href="./styles.css?v=20261130-115253">
 </head>
 <body>
   <div class="test-environment">
@@ -368,7 +368,7 @@
               <!-- 1. Front Left (Knob 1) -->
               <div class="t3-burner-roller burner-fl" id="t3BurnerRoller1" aria-hidden="true">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 128 128">
-                  <circle cx="64" cy="64" r="62.5" fill="#3B3C42" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)"/>
+                  <defs><mask id="mt3BurnerRoller1" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="white"/><circle class="t3-burner-prc-mask-circle" cx="64" cy="64" r="60"/></mask></defs><circle cx="64" cy="64" r="62.5" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="64" cy="64" r="62.5" fill="none" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)" mask="url(#mt3BurnerRoller1)"/>
                 </svg>
                 <div class="t3-burner-roller-strip" id="t3BurnerStrip1">
                   <div class="t3-burner-roller-item" data-index="0">OFF</div>
@@ -400,7 +400,7 @@
               <!-- 2. Rear Left (Knob 2) -->
               <div class="t3-burner-roller burner-rl" id="t3BurnerRoller2" aria-hidden="true">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 128 128">
-                  <circle cx="64" cy="64" r="62.5" fill="#3B3C42" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)"/>
+                  <defs><mask id="mt3BurnerRoller2" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="white"/><circle class="t3-burner-prc-mask-circle" cx="64" cy="64" r="60"/></mask></defs><circle cx="64" cy="64" r="62.5" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="64" cy="64" r="62.5" fill="none" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)" mask="url(#mt3BurnerRoller2)"/>
                 </svg>
                 <div class="t3-burner-roller-strip" id="t3BurnerStrip2">
                   <div class="t3-burner-roller-item" data-index="0">OFF</div>
@@ -443,7 +443,7 @@
               <!-- 4. Main Burner (Knob 4: 176px Diameter) -->
               <div class="t3-burner-roller burner-main" id="t3BurnerRoller4" aria-hidden="true">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 176 176">
-                  <circle cx="88" cy="88" r="86" fill="#3B3C42" stroke="white" stroke-width="4.1" stroke-dasharray="11 11" pathLength="550" transform="rotate(-90 88 88)"/>
+                  <defs><mask id="mt3BurnerRoller4" maskUnits="userSpaceOnUse" x="0" y="0" width="176" height="176"><rect width="176" height="176" fill="white"/><circle class="t3-burner-prc-mask-circle is-main" cx="88" cy="88" r="84"/></mask></defs><circle cx="88" cy="88" r="86" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="88" cy="88" r="86" fill="none" stroke="white" stroke-width="4.1" stroke-dasharray="11 11" pathLength="550" transform="rotate(-90 88 88)" mask="url(#mt3BurnerRoller4)"/>
                 </svg>
                 <div class="t3-burner-roller-strip is-main-strip" id="t3BurnerStrip4">
                   <div class="t3-burner-roller-item is-main-item" data-index="0">OFF</div>
@@ -475,7 +475,7 @@
               <!-- 5. Rear Right (Knob 5) -->
               <div class="t3-burner-roller burner-rr" id="t3BurnerRoller5" aria-hidden="true">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 128 128">
-                  <circle cx="64" cy="64" r="62.5" fill="#3B3C42" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)"/>
+                  <defs><mask id="mt3BurnerRoller5" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="white"/><circle class="t3-burner-prc-mask-circle" cx="64" cy="64" r="60"/></mask></defs><circle cx="64" cy="64" r="62.5" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="64" cy="64" r="62.5" fill="none" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)" mask="url(#mt3BurnerRoller5)"/>
                 </svg>
                 <div class="t3-burner-roller-strip" id="t3BurnerStrip5">
                   <div class="t3-burner-roller-item" data-index="0">OFF</div>
@@ -860,7 +860,7 @@
               <!-- Front-Left 128px Burner (Knob 1) on BurnerStatus Screen -->
               <div class="t3-burner-roller burner-fl" id="t3StatusBurnerRoller1">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 128 128">
-                  <circle cx="64" cy="64" r="62.5" fill="#3B3C42" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)"/>
+                  <defs><mask id="mt3StatusBurnerRoller1" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="white"/><circle class="t3-burner-prc-mask-circle" cx="64" cy="64" r="60"/></mask></defs><circle cx="64" cy="64" r="62.5" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="64" cy="64" r="62.5" fill="none" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)" mask="url(#mt3StatusBurnerRoller1)"/>
                 </svg>
                 <svg class="t3-burner-prc-arc" id="t3StatusBurnerPrcArc1" viewBox="0 0 128 128">
                   <circle class="t3-burner-prc-arc-circle" cx="64" cy="64" r="60" transform="rotate(-90 64 64)"/>
@@ -902,7 +902,7 @@
               <!-- Main 176px Burner (Knob 4) on BurnerStatus Screen -->
               <div class="t3-burner-roller burner-main" id="t3StatusBurnerRoller4">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 176 176">
-                  <circle cx="88" cy="88" r="86" fill="#3B3C42" stroke="white" stroke-width="4.1" stroke-dasharray="11 11" pathLength="550" transform="rotate(-90 88 88)"/>
+                  <defs><mask id="mt3StatusBurnerRoller4" maskUnits="userSpaceOnUse" x="0" y="0" width="176" height="176"><rect width="176" height="176" fill="white"/><circle class="t3-burner-prc-mask-circle is-main" cx="88" cy="88" r="84"/></mask></defs><circle cx="88" cy="88" r="86" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="88" cy="88" r="86" fill="none" stroke="white" stroke-width="4.1" stroke-dasharray="11 11" pathLength="550" transform="rotate(-90 88 88)" mask="url(#mt3StatusBurnerRoller4)"/>
                 </svg>
                 <svg class="t3-burner-prc-arc" id="t3StatusBurnerPrcArc4" viewBox="0 0 176 176">
                   <circle class="t3-burner-prc-arc-circle" cx="88" cy="88" r="84" transform="rotate(-90 88 88)"/>
@@ -933,7 +933,7 @@
               <!-- Front-Right 128px Burner (Knob 5) on BurnerStatus Screen -->
               <div class="t3-burner-roller burner-rr" id="t3StatusBurnerRoller5">
                 <svg class="t3-burner-roller-bg" viewBox="0 0 128 128">
-                  <circle cx="64" cy="64" r="62.5" fill="#3B3C42" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)"/>
+                  <defs><mask id="mt3StatusBurnerRoller5" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="white"/><circle class="t3-burner-prc-mask-circle" cx="64" cy="64" r="60"/></mask></defs><circle cx="64" cy="64" r="62.5" fill="#3B3C42"/><circle class="t3-burner-dash-ring" cx="64" cy="64" r="62.5" fill="none" stroke="white" stroke-width="3" stroke-dasharray="8 8" pathLength="400" transform="rotate(-90 64 64)" mask="url(#mt3StatusBurnerRoller5)"/>
                 </svg>
                 <svg class="t3-burner-prc-arc" id="t3StatusBurnerPrcArc5" viewBox="0 0 128 128">
                   <circle class="t3-burner-prc-arc-circle" cx="64" cy="64" r="60" transform="rotate(-90 64 64)"/>
@@ -2218,6 +2218,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261130-110046"></script>
+  <script src="./app.js?v=20261130-115253"></script>
 </body>
 </html>

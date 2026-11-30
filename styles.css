@@ -7704,3 +7704,20 @@ body.is-test-mode .test-mode-exit-hotspot {
 .t3-pancakes-start-btn {
   height: 48px;
 }
+
+/* Dashed ring is masked away exactly where the pink progress arc has drawn (no white fringe at the rim) */
+.t3-burner-prc-mask-circle {
+  fill: none;
+  stroke: black;
+  stroke-width: 12px;
+  stroke-linecap: butt;
+  stroke-dasharray: 376.99;
+  stroke-dashoffset: 376.99;
+}
+.t3-burner-prc-mask-circle.is-main {
+  stroke-dasharray: 527.79;
+  stroke-dashoffset: 527.79;
+}
+.t3-burner-roller .t3-burner-roller-bg .t3-burner-prc-mask-circle {
+  fill: none;
+}
