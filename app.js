@@ -3654,8 +3654,8 @@
   // repeating chime until the user acts.
   const T3_GUIDED_LAST = 6;
   const T3_GUIDED_TIMERS = {
-    3: { total: 180, ms: 40000, label: "Start 3 mins timer" },
-    5: { total: 60, ms: 15000, label: "Start 1 min timer" }
+    3: { total: 180, ms: 20000, label: "Start 3 mins timer" },
+    5: { total: 60, ms: 8000, label: "Start 1 min timer" }
   };
   const T3_OVERCOOK_STEPS = [4, 6];
   const T3_OVERCOOK_DELAY_MS = 5000;
