@@ -2649,7 +2649,8 @@ input,
   height: 100%;
   pointer-events: none;
   z-index: 120;
-  transform: rotate(-90deg); /* 12 o'clock top origin */
+  /* 12 o'clock start is set inside the SVG (circle transform) - a CSS rotate here
+     drew the ring a fraction of a pixel off-centre in Safari on the scaled screen */
   opacity: 0;
   transition: opacity 0.15s ease;
 }
@@ -2685,6 +2686,7 @@ input,
 /* Confirmed active state (Figma 2989:5712 & 2989:5720) - 0.8s PRC arc or 1s Power Level delay */
 .t3-burner-roller.is-confirmed .t3-burner-roller-bg circle {
   fill: #D9D8D7;
+  fill-opacity: 1;
   stroke: none;
   stroke-dasharray: none;
   transition: fill 0.15s ease;
@@ -7680,4 +7682,25 @@ body.is-test-mode .test-mode-exit-hotspot {
 }
 .t3-guided-modal-backdrop:not([hidden]) .t3-guided-modal-card {
   animation: t3SaPop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* START / Update buttons (Figma 3198:21980 "button" component): Profile Display 26/26, 600,
+   letter-spacing 0.52, #1F2024 on #F4F4F2 with a 2px white outline */
+.t3-temp-start-btn,
+.t3-temp-update-btn,
+.t3-digipad-start-btn,
+.t3-recipe-start-btn {
+  font-family: var(--font-display) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 26px !important;
+  letter-spacing: 0.52px !important;
+  color: #1f2024 !important;
+  background-color: #f4f4f2;
+  border: 2px solid #ffffff !important;
+  box-sizing: border-box;
+  text-transform: none !important;
+}
+.t3-pancakes-start-btn {
+  height: 48px;
 }

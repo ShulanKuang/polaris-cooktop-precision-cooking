@@ -4371,7 +4371,7 @@
   function openT3Digipad(source = "temperature") {
     digipadSourceScreen = source;
     if (els.t3BtnStartDigipad) {
-      els.t3BtnStartDigipad.textContent = source === "tempRun" ? "UPDATE" : "START";
+      els.t3BtnStartDigipad.textContent = source === "tempRun" ? "Update" : "START";
     }
     digipadInput = String(state.task3TargetTemp || 350);
     digipadIsFresh = true;
