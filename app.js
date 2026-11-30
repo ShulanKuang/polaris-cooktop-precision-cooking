@@ -1587,11 +1587,12 @@
     const k = knobsState[i - 1];
     return Boolean(k && Math.abs(k.angle) > 12);
   }
-  let t3TempRunningBurner = null; // burner whose temperature cooking was started (START / Update)
+  var t3TempRunningBurner = null; // burner whose temperature cooking was started (START / Update)
+  // A "Temperature" running tile is shown only for a burner whose precision cooking was actually
+  // started (START pressed) and whose knob is still on. A knob that is merely turned on (still
+  // being set up) shows just the light disc with the dark icon - no label, no mode.
   function getT3StatusBurner() {
     if ((t3TempRunningBurner === 1 || t3TempRunningBurner === 2) && isT3KnobOn(t3TempRunningBurner)) return t3TempRunningBurner;
-    if (isT3KnobOn(2)) return 2;
-    if (isT3KnobOn(1)) return 1;
     return null;
   }
   window.getT3StatusBurner = getT3StatusBurner;
@@ -1940,7 +1941,7 @@
       } else {
         const isKnob2Prc = Boolean(knobsState[1] && knobsState[1].angle < -20 && knobsState[1].angle > -80);
         if (els.tStartActiveBurner1) {
-          els.tStartActiveBurner1.hidden = !isKnob2Prc;
+          els.tStartActiveBurner1.hidden = !(isKnob2Prc && getT3StatusBurner() === 2);
           if (els.tStartBurner1Temp) {
             els.tStartBurner1Temp.textContent = `${t3BurnerTargetTemps[2] || state.task3TargetTemp || 350}°F`;
           }
@@ -4667,16 +4668,13 @@
       setKnobAngle(knobToReset, 0, false, false);
     }
 
-    const isRearLeftActive = Boolean(
-      (knobsState[1] && knobsState[1].angle < -20 && knobsState[1].angle > -80) ||
-      currentT3BurnerLevels[2] === "prc" ||
-      (els.tStartActiveBurner1 && !els.tStartActiveBurner1.hidden)
-    );
-    const targetScreen = (isRearLeftActive && els.t3ScreenBurnerStatus) ? els.t3ScreenBurnerStatus : els.t3ScreenStart;
+    // Burner Status (running tile) only when a burner's precision cooking was really started
+    const runningBurner = getT3StatusBurner();
+    const targetScreen = (runningBurner && els.t3ScreenBurnerStatus) ? els.t3ScreenBurnerStatus : els.t3ScreenStart;
     const targetStage = targetScreen === els.t3ScreenBurnerStatus ? "burnerStatus" : "start";
 
-    if (isRearLeftActive) {
-      activePrcKnobIndex = 2;
+    if (runningBurner) {
+      activePrcKnobIndex = runningBurner;
     } else if (turnOffBurner) {
       activePrcKnobIndex = null;
     }
@@ -5036,6 +5034,7 @@
   function setKnobAngle(index, angle, animate = false, updateBurner = true) {
     const k = knobsState[index - 1];
     if (!k) return;
+    if (Math.abs(angle) <= 12 && index === t3TempRunningBurner) t3TempRunningBurner = null;
     k.angle = angle;
     const dial = document.getElementById(`knobDial${index}`);
     const light = document.getElementById(`knobLight${index}`);
@@ -6229,6 +6228,7 @@
         if (els.btnT3FlowRecent) els.btnT3FlowRecent.classList.remove("is-active");
         setKnobAngle(2, -56, false, false);
         [1, 3, 4, 5].forEach(i => setKnobAngle(i, 0, false, false));
+        t3TempRunningBurner = 2;
         showT3Screen("burnerStatus");
       });
     }
@@ -6243,6 +6243,7 @@
         if (els.btnT3FlowTech) els.btnT3FlowTech.classList.remove("is-active");
         if (els.btnT3FlowRecent) els.btnT3FlowRecent.classList.remove("is-active");
         setKnobAngle(2, -56, false, false);
+        t3TempRunningBurner = 2;
         showT3Screen("burnerStatus");
         setTimeout(() => {
           setKnobAngle(1, -56, true, true);
@@ -7998,6 +7999,7 @@
           if (stage === "burnerStatus") {
             setKnobAngle(2, -56, false, false);
             [1, 3, 4, 5].forEach(i => setKnobAngle(i, 0, false, false));
+            t3TempRunningBurner = 2;
             showT3Screen("burnerStatus");
           } else if (stage === "start") {
             state.task3Mode = "temp";
