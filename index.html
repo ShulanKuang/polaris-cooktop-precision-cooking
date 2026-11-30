@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261130-153437">
+  <link rel="stylesheet" href="./styles.css?v=20261130-154349">
 </head>
 <body>
   <div class="test-environment">
@@ -841,6 +841,12 @@
               <img class="t3-screen-bg" src="./assets/task3a-burner-status-preheat-aligned.png" alt="Cooktop Burner Status Preheating">
               <!-- Back button (< Burners) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromBurnerStatus" aria-label="Back to Burners"></button>
+
+              <!-- Rear Left OFF patch: covers the Rear Left tile baked into the background when the
+                   running temperature burner is Front Left (screen class .is-status-fl) -->
+              <div class="t3-status-burner-off-rl" aria-hidden="true">
+                <img src="./assets/task3c/pancakes/pancakes_burner_rl_off_clean.png" alt="" class="t3-pancakes-burner-off-img">
+              </div>
 
               <!-- Dynamic Active Burner Text Tile (Figma 2310:12344 Preheating -> 3051:42542 Complete) -->
               <div class="t3-burner-text-tile" id="t3BurnerTextTile">
@@ -2234,6 +2240,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261130-153437"></script>
+  <script src="./app.js?v=20261130-154349"></script>
 </body>
 </html>

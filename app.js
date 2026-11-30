@@ -1580,7 +1580,25 @@
     updateNavbarState();
   }
 
+  // Which burner the Burner Status screen shows as running in temperature mode: the active
+  // precision knob if it is really on, else whichever of Rear Left (2) / Front Left (1) is on.
+  // null = neither knob is on, so there is nothing running to show.
+  function isT3KnobOn(i) {
+    const k = knobsState[i - 1];
+    return Boolean(k && Math.abs(k.angle) > 12);
+  }
+  let t3TempRunningBurner = null; // burner whose temperature cooking was started (START / Update)
+  function getT3StatusBurner() {
+    if ((t3TempRunningBurner === 1 || t3TempRunningBurner === 2) && isT3KnobOn(t3TempRunningBurner)) return t3TempRunningBurner;
+    if (isT3KnobOn(2)) return 2;
+    if (isT3KnobOn(1)) return 1;
+    return null;
+  }
+  window.getT3StatusBurner = getT3StatusBurner;
+
   function showT3ScreenInstant(stage) {
+    // The screen always follows the knobs: no running burner -> plain Burners screen
+    if (stage === "burnerStatus" && !getT3StatusBurner()) stage = "start";
     if (state.currentTask === 1) {
       state.currentTask = 3;
       if (state.shutterTimer) {
@@ -1813,9 +1831,11 @@
       if (els.t3CompleteTarget) els.t3CompleteTarget.textContent = targetTemp;
     }
     if (stage === "burnerStatus") {
-      const targetTemp = t3BurnerTargetTemps[2] || state.task3TargetTemp || 350;
+      const statusBurner = getT3StatusBurner() || 2;
+      if (els.t3ScreenBurnerStatus) els.t3ScreenBurnerStatus.classList.toggle("is-status-fl", statusBurner === 1);
+      const targetTemp = t3BurnerTargetTemps[statusBurner] || state.task3TargetTemp || 350;
       if (els.tStartActiveBurner1) {
-        els.tStartActiveBurner1.hidden = false;
+        els.tStartActiveBurner1.hidden = (statusBurner !== 2);
         if (els.tStartBurner1Temp) {
           els.tStartBurner1Temp.textContent = `${targetTemp}°F`;
         }
@@ -1834,22 +1854,18 @@
       }
       clearT3Timers();
 
-      // On Burner Status (Figma 2310:12162): Rear Left is running with tStartActiveBurner1.
-      // The knob shouldn't auto turn off: Knob 2 stays ON at PRC (-56°) if user didn't turn it off!
-      if (!knobsState[1] || Math.abs(knobsState[1].angle) <= 5) {
-        setKnobAngle(2, -56, false, false);
-      }
-      currentT3BurnerLevels[2] = "prc";
-      activePrcKnobIndex = 2;
+      // On Burner Status (Figma 2310:12162) the running temperature burner is whichever knob is
+      // really on (Rear Left or Front Left). Never switch a knob on here.
+      currentT3BurnerLevels[statusBurner] = "prc";
+      activePrcKnobIndex = statusBurner;
 
-      // Reset DOM setting roller for burner 2 so it is hidden and doesn't cover running status card
-      resetT3BurnerToOff(2);
-      if (els.t3BurnerRoller2) {
-        els.t3BurnerRoller2.classList.remove("is-active");
-      }
+      // Reset the setting roller of the running burner so it doesn't cover the running status card
+      resetT3BurnerToOff(statusBurner);
+      const statusRoller = document.getElementById(`t3BurnerRoller${statusBurner}`);
+      if (statusRoller) statusRoller.classList.remove("is-active");
 
       // Do NOT turn off any other knobs that the user may have turned on!
-      [1, 3, 4, 5].forEach(i => {
+      [1, 2, 3, 4, 5].filter(i => i !== statusBurner).forEach(i => {
         if (!currentT3BurnerLevels[i] || currentT3BurnerLevels[i] === "off") {
           currentT3BurnerLevels[i] = "off";
           resetT3BurnerToOff(i);
@@ -1872,8 +1888,6 @@
     if (stage === "beefMenu") {
       clearT3Timers();
       state.task3Mode = "food";
-      if (!knobsState[1] || Math.abs(knobsState[1].angle) <= 5) setKnobAngle(2, -56, false, false);
-      currentT3BurnerLevels[2] = "prc";
       if (typeof window.__updateBeefMenuUI === "function") {
         window.__updateBeefMenuUI();
       }
@@ -1882,20 +1896,14 @@
       clearT3Timers();
       const targetTemp = state.task3TargetTemp || 350;
       if (els.t3FoodBurnerStatusTemp1) els.t3FoodBurnerStatusTemp1.textContent = `${targetTemp}°F`;
-      // In foodBurnerStatus (Figma 2327:15934): BOTH Rear Left and Front Left are running!
-      if (!knobsState[1] || Math.abs(knobsState[1].angle) <= 5) setKnobAngle(2, -56, false, false);
-      if (!knobsState[0] || Math.abs(knobsState[0].angle) <= 5) setKnobAngle(1, -56, false, false);
-      currentT3BurnerLevels[2] = "prc";
-      currentT3BurnerLevels[1] = "prc";
-
-      if (els.t3FoodBurnerOffRL) els.t3FoodBurnerOffRL.hidden = true;
-      if (els.t3FoodBurnerOffFL) els.t3FoodBurnerOffFL.hidden = true;
+      // Food Burner Status (Figma 2327:15934) shows each burner exactly as its knob is (never forced on)
+      if (isT3KnobOn(2)) currentT3BurnerLevels[2] = "prc";
+      if (isT3KnobOn(1)) currentT3BurnerLevels[1] = "prc";
       if (els.t3FoodBurnerStatusTempDisplay) els.t3FoodBurnerStatusTempDisplay.style.display = "";
       if (els.t3FoodBurnerStatusFLType) els.t3FoodBurnerStatusFLType.textContent = els.t3BeefValType?.textContent || currentBeefType || "Steak";
       if (els.t3FoodBurnerStatusFLDoneness) els.t3FoodBurnerStatusFLDoneness.textContent = els.t3BeefValDoneness?.textContent || currentBeefDoneness || "Med Rare";
       if (els.t3FoodBurnerStatusFLText) els.t3FoodBurnerStatusFLText.style.display = "flex";
-      if (els.t3HotspotRearLeftBurner) els.t3HotspotRearLeftBurner.style.pointerEvents = "auto";
-      if (els.t3HotspotFrontLeftBurner) els.t3HotspotFrontLeftBurner.style.pointerEvents = "auto";
+      updateFoodBurnerStatusDisplay();
     }
 
     if (stage === "pancakesPreheat") {
@@ -2399,12 +2407,13 @@
       if (index === 1 || index === 2) return;
     }
 
-    // On burnerStatus: Rear Left (Knob 2) is running.
-    // If user turns Knob 2 to OFF, turn off Rear Left and return to start!
-    if (isBurnerStatus && index === 2) {
+    // On burnerStatus: the running temperature burner (Rear Left or Front Left).
+    // If the user turns that knob OFF, turn the burner off and return to start!
+    if (isBurnerStatus && index === (t3TempRunningBurner || 2) && (index === 1 || index === 2)) {
       if (isOff) {
-        currentT3BurnerLevels[2] = "off";
-        resetT3BurnerToOff(2);
+        currentT3BurnerLevels[index] = "off";
+        resetT3BurnerToOff(index);
+        if (els.t3ScreenBurnerStatus) els.t3ScreenBurnerStatus.classList.remove("is-status-fl");
         if (els.tStartActiveBurner1) els.tStartActiveBurner1.hidden = true;
         state.task3Mode = "temp";
         state.task3IsRunning = false;
@@ -2414,8 +2423,8 @@
         playSound("toggleOff");
         return;
       } else if (isPRC) {
-        currentT3BurnerLevels[2] = "prc";
-        if (els.tStartActiveBurner1) els.tStartActiveBurner1.hidden = false;
+        currentT3BurnerLevels[index] = "prc";
+        if (els.tStartActiveBurner1) els.tStartActiveBurner1.hidden = (index !== 2);
         updateCooktopActiveState();
         updateNavbarState();
         return;
@@ -4353,6 +4362,7 @@
   // TASK 3B: PREHEAT DIRECTLY ON BURNER STATUS (FIGMA 2310:12162 & 3051:42542 & 3051:42525)
   function startT3Preheat() {
     state.task3IsRunning = true;
+    t3TempRunningBurner = (activePrcKnobIndex === 1 || activePrcKnobIndex === 2) ? activePrcKnobIndex : 2;
     clearT3Timers();
     hideT3CompleteToast();
     showT3Screen("burnerStatus");
@@ -6351,7 +6361,7 @@
     if (els.t3BtnBackFromFoodOptions) {
       els.t3BtnBackFromFoodOptions.addEventListener("click", () => {
         playSound("touch");
-        const targetScreen = (knobsState[1] && Math.abs(knobsState[1].angle) > 20) || (state.task3Mode === "food")
+        const targetScreen = (state.task3IsRunning && getT3StatusBurner())
           ? els.t3ScreenBurnerStatus
           : els.t3ScreenStart;
         t3Stage = targetScreen === els.t3ScreenBurnerStatus ? "burnerStatus" : "start";
@@ -6719,7 +6729,7 @@
     if (els.t3BtnBackFromTechnique) {
       els.t3BtnBackFromTechnique.addEventListener("click", () => {
         playSound("touch");
-        const targetScreen = (knobsState[1] && Math.abs(knobsState[1].angle) > 20) || (state.task3Mode === "technique")
+        const targetScreen = (state.task3IsRunning && getT3StatusBurner())
           ? els.t3ScreenBurnerStatus
           : els.t3ScreenStart;
         t3Stage = targetScreen === els.t3ScreenBurnerStatus ? "burnerStatus" : "start";
@@ -6732,7 +6742,7 @@
     if (els.t3BtnBackFromRecentUsed) {
       els.t3BtnBackFromRecentUsed.addEventListener("click", () => {
         playSound("touch");
-        const targetScreen = (knobsState[1] && Math.abs(knobsState[1].angle) > 20) || (state.task3Mode === "recent")
+        const targetScreen = (state.task3IsRunning && getT3StatusBurner())
           ? els.t3ScreenBurnerStatus
           : els.t3ScreenStart;
         t3Stage = targetScreen === els.t3ScreenBurnerStatus ? "burnerStatus" : "start";

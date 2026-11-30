@@ -7892,3 +7892,29 @@ body.is-test-mode .test-mode-exit-hotspot {
   width: 0 !important;
   height: 0 !important;
 }
+
+/* Burner Status when the running temperature burner is Front Left (knob 1): the Rear Left
+   shows OFF and the live tile + temperature circle sit on the Front Left row (148px lower) */
+.t3-status-burner-off-rl {
+  position: absolute;
+  left: 17px;
+  top: 60px;
+  width: 343px;
+  height: 145px;
+  z-index: 15;
+  pointer-events: none;
+  display: none;
+}
+#t3ScreenBurnerStatus.is-status-fl .t3-status-burner-off-rl {
+  display: block;
+}
+#t3ScreenBurnerStatus.is-status-fl .t3-burner-text-tile,
+#t3ScreenBurnerStatus.is-status-fl .t3-active-burner-overlay {
+  top: 218px;
+}
+#t3ScreenBurnerStatus.is-status-fl .t3-active-burner-hotspot {
+  top: 224px;
+}
+#t3ScreenBurnerStatus.is-status-fl #t3StatusBurnerRoller1 {
+  visibility: hidden;
+}
