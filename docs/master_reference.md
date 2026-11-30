@@ -23,9 +23,9 @@
 
 | Component / Screen | Figma URL / Node ID | Specification & Key Coordinates |
 | :--- | :--- | :--- |
-| **Pancakes Guided Cooking Section** | [Section `3436:25475`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3436-25475) | Complete 5-step guided cooking sequence (Cards 0 to 4) |
+| **Pancakes Guided Cooking Section** | [Section `3436:25475`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3436-25475) | Guided cooking: Preheat + 6 steps (clean pan, butter, batter + 3 min timer, flip, second side + 1 min timer, serve) with overcooking alerts |
 | **Pancakes Guided Cooking Start** | [Node `3321:34955`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3321-34955) | Guided cooking landing card layout |
-| **Chef Hat Launch Button** | [Node `3345:37922`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3345-37922) & `3320:34573` | Trigger icon on Pancakes tile (active in preheating & preheated) |
+| **"▶ Start Steps" Launch Button** | [Node `3549:29546` in `3299:24045`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3299-24045) | 157×32 pill on the Pancakes tile (replaces the chef hat); Profile Text 20/500 |
 | **Disabled Action Button** | [Node `3321:34971`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3321-34971) | `rgba(255, 255, 255, 0.45)` text on `#2a2b30` dark background |
 | **Loop Modal ("Ready for another?")** | [Node `3330:37455`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3330-37455) | 625px card, centered at $x = 557\text{px}$ in 934px content area |
 | **Completion Modal ("Enjoy!")** | [Node `3451:25661` & `3451:25773`](https://www.figma.com/design/9Pcrjaycs7PhYgxEaGC9Fj/Polaris-Prototype?node-id=3451-25773&t=fbWvFYuwgbyAF8RH-11) | 625px card, centered at $x = 557\text{px}$; 266px height with 33px balanced bottom spacing |
@@ -95,12 +95,12 @@ stateDiagram-v2
     Temperature --> Preheating: Tap START (Activity bar turns ON)
     Preheating --> Preheated: Reached target temperature + 1s delay
     
-    Preheating --> GuidedCooking: Tap Chef Hat (Starts at Step 0)
-    Preheated --> GuidedCooking: Tap Chef Hat (Starts at Step 1)
+    Preheating --> GuidedCooking: Tap Start Steps (Starts at Preheat step)
+    Preheated --> GuidedCooking: Tap Start Steps (Starts at Step 1)
     
-    GuidedCooking --> Step4: Advances through Steps 1 -> 2 -> 3 -> 4
-    Step4 --> LoopModal: Tap "Start next one" -> Restarts at Step 1
-    Step4 --> EnjoyModal: Tap "Done" -> Completion Popup
+    GuidedCooking --> Step6: Steps 1-2 Next, 3 timer auto-advance, 4 Flipped, 5 timer auto-advance
+    Step6 --> GuidedCooking: Tap "Start Next One" -> Step 1
+    Step6 --> EnjoyModal: Tap "Done" -> Completion Popup
     EnjoyModal --> ActiveBurner: Tap "Done" -> Running Burner Screen (3299:24163)
     
     ActiveBurner --> Standby: Turn Knob to 0° (OFF)
@@ -429,3 +429,21 @@ stateDiagram-v2
        - `verify_after_enjoy_done_on_burner_screen.png`
        - `verify_enjoy_flow_rl_off_first.png`
        - `verify_enjoy_flow_all_off.png`
+
+## 2026-11-30 Update: 6-Step Guided Cooking, Start Steps Button, Knob-Accurate Burner Screens
+
+1. **Guided cooking rebuilt to Figma section `3436:25475`**: Preheat + Steps 1-6 (see README §5 for the step table).
+   - Steps 3/5 need their timer started. The timer runs at prototype speed (`T3_GUIDED_TIMERS`: 3:00 in 20 s, 1:00 in 8 s), then chimes and auto-advances.
+   - Steps 4/6 wait for Flipped / Done. After `T3_OVERCOOK_DELAY_MS` (5 s) the card turns orange (`#e75b1f` 2px border) with a red "Overcooking m:ss" count-up and `playTimerNotificationSound()` every `T3_OVERCOOK_CHIME_MS` (2.2 s).
+   - Start Next One goes straight to Step 1 (the "Ready to make another pancake?" modal is no longer used).
+   - Back navigation only (swipe/tap earlier card); `clearT3GuidedTimers()` also runs when leaving the screen.
+2. **Header subtitle**: new background `guided_clean_bg_v2.png` reads "Step-by-Step Guided Cooking".
+3. **Launch buttons**: Pancakes tile pill "▶ Start Steps" (`#t3PancakesChefBtn`, class `.t3-pancakes-guided-start-btn`, icon `guided_start_play_v2.svg`). Cooking Tips "Start Step-by-Step" now uses `assets/pancakes-tips/icon-play.svg`.
+4. **Pancakes side panel**: tile order Doneness, Cooking Tips, Cookware, Burner; scrollbar hidden, still drag-scrollable.
+5. **Burner screens follow the knobs**:
+   - `getT3StatusBurner()` returns the burner whose temperature cooking was started (`t3TempRunningBurner`, set in `startT3Preheat`) if its knob is on, else Rear Left/Front Left if on, else `null`.
+   - `burnerStatus` redirects to `start` when nothing is on and never calls `setKnobAngle(2, -56)` any more.
+   - Front Left temperature cooking uses `#t3ScreenBurnerStatus.is-status-fl`: tile + circle on the Front Left row, and `.t3-status-burner-off-rl` covers the baked Rear Left tile.
+   - Back from Food/Technique/Recent goes to Burner Status only when a temperature burner is actually running.
+   - `beefMenu` / `foodBurnerStatus` no longer force knobs on.
+

@@ -76,7 +76,9 @@ To ensure true-to-life ergonomics, reachability, and touch target sizing during 
 * **Info tags after START:**
   * **Temperature-mode tags** (e.g. Rear Left "Temperature 500°F") can be tapped at **any** stage — including while Pancakes is running — to edit the temperature. **UPDATE** saves and returns to the screen you came from; Back returns without changes.
   * **Food (Pancakes, Steak) and Technique (Caramelize) tags are display-only.**
-  * The Pancakes **chef hat** button always opens step-by-step guided cooking.
+  * The Pancakes **"▶ Start Steps"** button always opens step-by-step guided cooking.
+* **Screens always match the knobs.** A burner is only shown as on when its own knob is turned. The app never switches a knob on by itself (e.g. using only the Front Left never turns on the Rear Left). If the running temperature burner is the Front Left, Burner Status shows its tile on the Front Left row and the Rear Left as OFF.
+* **Pancakes side panel order:** Doneness, Cooking Tips, Cookware, Burner. The panel scrolls vertically by drag/swipe with no visible scrollbar.
 * The side panel title ("Burners | Pancakes", "Cooktop | Beef") is a label only — use the nav rail Back button.
 
 ---
@@ -186,30 +188,27 @@ To prevent unintentional viewport shifting, bounce, or accidental zooming when p
   - Turning Knob 4 back to **OFF** turns off the burner, deactivates the activity bar, and cleanly returns to `3-start`.
 
 ### 5. Pancakes Step-by-Step Guided Cooking Flow (Figma Section 3436:25475)
-- **Chef Hat Trigger Icon (Figma 3345:37922 & 3320:34573)**:
-  - Tapping the Chef Hat icon on the Pancakes burner card launches Guided Cooking from either state:
-    - **During Preheat**: If tapped while preheating, Guided Cooking opens at **Step 0 ("Preheat to 400°F")** with the action button showing disabled `"Preheating..."`.
-    - **After Preheat Complete**: If tapped when preheated (or after preheat finishes), Guided Cooking dynamically opens directly at **Step 1 ("Add butter to coat pan")**.
-- **Full-Bleed Content Layout (Navbar Offset)**:
-  - Guided cooking content starts cleanly at $x = 90\text{px}$ (immediately to the right of the persistent left navbar) spanning $934\text{px}$ width across the display.
-- **Persistent Step Numbers Across Inactive and Active Cards**:
-  - Step numbers `1`, `2`, `3`, `4` remain permanently visible across all card states.
-  - In active states on Steps 2 and 3, the step number sits on the left while the dark-themed `"Start timer"` button (`#303238`) sits on the right with an 85px gap.
-- **Action Buttons & Dynamic Timers**:
-  - Step 1: `"Butter melted"` advances to Step 2.
-  - Step 2 (Cook Side 1): Inside-card timer counts down 2:30. Action button displays disabled `"Cooking..."` until timer completes, then activates `"Flip"`.
-  - Step 3 (Flip & Cook Side 2): Inside-card timer counts down 1:30. Action button displays disabled `"Cooking..."` until timer completes, then activates `"Done"`.
-  - Step 4 (Slide to Plate): Provides two options:
-    - **"Start next one" Button**: Single-row button positioned with its right edge exactly **30px away from the right screen edge** ($x = 994\text{px}$). Tapping triggers the centered modal card: *"Ready to make another pancake?"* with `"Start next"` (restarts at Step 1) and `"Cancel"`.
-    - **"Done" Button**: Tapping triggers the centered completion modal card: *"Enjoy! Use the knob to turn off the burner"* (Figma `3451:25661` & `3330:37455`).
-- **Centered Modal Cards**:
-  - Both modal overlay cards are centered precisely in the 934px content area between the navbar and screen edge ($x = 557\text{px}$).
-  - Tapping `"Done"` on the Enjoy modal returns to the active burner screen (Figma `3299:24163`).
-- **Hardware Knob Integration**:
-  - Turning the corresponding cooktop knob back to `OFF` immediately turns off the active burner, shuts off the activity bar, and smoothly returns to the standby home screen (`3-start`).
-- **Status Bar "Cooktop Hot" Indicator**:
-  - Dynamically displays whenever any burner is active across both the main Cooktop screen and Guided Cooking screen.
-  - Positioned in the status bar with an exact **12px gap** to the left of the Beta icon.
+- **Entry points**:
+  - **"▶ Start Steps" pill** on the Pancakes burner tile (Figma `3549:29546` in `3299:24045`, replaces the chef hat). Opens at the **Preheat** step while preheating, or at **Step 1** once the pan is at 400°F.
+  - **Cooking Tips → "▶ Start Step-by-Step"** (play icon, Figma `3299:23383`): starts the burner and opens at the Preheat step.
+- **Header**: "Pancakes / Step-by-Step Guided Cooking".
+- **Steps** (cards slide left as you advance; cards 2 away fade to 75%, 3+ away to 50%):
+
+  | Step | Card text | Button | Behaviour |
+  |---|---|---|---|
+  | 0 | Preheat pan to 400ºF. Please wait... | Preheating... (disabled) | Auto-advances to Step 1 when preheat finishes |
+  | 1 | Start with a clean pan. | Next | |
+  | 2 | Add butter to the pan. | Next | |
+  | 3 | Pour pancake batter. Cook for 3 mins. | ⏱ Start 3 mins timer → Cooking... | Countdown 3:00 → 0:00 in **20 s** (prototype speed), chime, auto-advance to Step 4 |
+  | 4 | Flip the pancake now. | ✓ Flipped | No tap for **5 s** → orange card + red **"Overcooking 0:01…"** count-up (real seconds) with a chime every ~2.2 s until Flipped |
+  | 5 | Cook the second side for 1 min. | ⏱ Start 1 min timer → Cooking... | Countdown 1:00 → 0:00 in **8 s**, chime, auto-advance to Step 6 |
+  | 6 | Remove pancake and serve. | ✓ Done · + Start Next One | Same 5 s overcooking alert. **Done** stops it and shows "Enjoy! Use the knob to turn off the burner." **Start Next One** jumps straight back to Step 1 |
+
+- **Gating**: forward only via each step's button. Swipe/tap an earlier card to go back (that step restarts); locked while a countdown runs.
+- Timers and the overcooking chime stop when leaving the screen (Exit, nav rail, knob OFF).
+- Timing constants live in `T3_GUIDED_TIMERS`, `T3_OVERCOOK_DELAY_MS` and `T3_OVERCOOK_CHIME_MS` in `app.js`.
+- **Hardware Knob Integration**: turning the burner's knob to OFF ends guided cooking, turns the burner off and returns to the Burners screen.
+- **Status bar "COOKTOP HOT"** shows whenever any burner is on.
 
 ---
 
