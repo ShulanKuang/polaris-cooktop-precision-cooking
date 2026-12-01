@@ -3963,10 +3963,13 @@
   function fillGuidedRecap() {
     const w4 = Math.round(t3Recap.wait[4] || 0);
     const w6 = Math.round(t3Recap.wait[6] || 0);
-    const set = (id, sec) => { const el = document.getElementById(id); if (el) el.textContent = formatGuidedClock(sec); };
-    set("t3RecapFirst", T3_GUIDED_TIMERS[3].total + w4);
-    set("t3RecapSecond", T3_GUIDED_TIMERS[5].total + w6);
-    set("t3RecapExtra", w4 + w6);
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const extra = (sec) => sec < 60 ? `+ ${sec}s` : `+ ${formatGuidedClock(sec)}`;
+    set("t3RecapFirst", formatGuidedClock(T3_GUIDED_TIMERS[3].total));
+    set("t3RecapFirstExtra", extra(w4));
+    set("t3RecapSecond", formatGuidedClock(T3_GUIDED_TIMERS[5].total));
+    set("t3RecapSecondExtra", extra(w6));
+    set("t3RecapTotal", formatGuidedClock(T3_GUIDED_TIMERS[3].total + T3_GUIDED_TIMERS[5].total + w4 + w6));
   }
 
   // Steps 4 / 6: wait for the user; after 5 s start the red overcooking count-up + repeating chime

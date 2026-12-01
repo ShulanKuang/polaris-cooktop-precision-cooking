@@ -202,7 +202,7 @@ To prevent unintentional viewport shifting, bounce, or accidental zooming when p
   | 3 | Pour pancake batter. Cook for 3 mins. | ⏱ Start 3 mins timer → Cooking... | Countdown 3:00 → 0:00 in **20 s** (prototype speed), chime, auto-advance to Step 4 |
   | 4 | Flip the pancake now. | ✓ Flipped | No tap for **5 s** → orange card + red **"Overcooking 0:01…"** count-up (real seconds) with a chime every ~2.2 s until Flipped |
   | 5 | Cook the second side for 1 min. | Cooking... (disabled) | Countdown starts automatically when Flipped is tapped; 1:00 → 0:00 in **15 s**, chime, auto-advance to Step 6 |
-  | 6 | Remove pancake and serve. | ✓ Done · + Start Next One | Same 5 s overcooking alert. **Done** stops it and shows the "Enjoy!" popup with a **Cooking Recap** (Figma `3451:25661`): First Side = 3:00 + time taken to tap Flipped, Second Side = 1:00 + time taken to tap Done, Extra Time = both waits **Start Next One** jumps straight back to Step 1 |
+  | 6 | Remove pancake and serve. | ✓ Done · + Start Next One | Same 5 s overcooking alert. **Done** stops it and shows the "Enjoy!" popup with a **Pancake Recap** (Figma `3557:45034`): First Side "3:00 + Ns" (N = real seconds before Flipped, orange), Second Side "1:00 + Ns" (real seconds before Done), and TOTAL = 4:00 + both waits **Start Next One** jumps straight back to Step 1 |
 
 - **Gating**: forward only via each step's button. Swipe/tap an earlier card to go back (that step restarts); locked while a countdown runs.
 - Timers and the overcooking chime stop when leaving the screen (Exit, nav rail, knob OFF).

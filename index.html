@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261201-103424">
+  <link rel="stylesheet" href="./styles.css?v=20261201-110232">
 </head>
 <body>
   <div class="test-environment">
@@ -2013,13 +2013,16 @@
               <div class="t3-guided-modal-backdrop" id="t3GuidedDoneModal" hidden>
                 <div class="t3-guided-modal-card is-done-modal is-recap">
                   <div class="t3-guided-modal-heading is-center">Enjoy!</div>
-                  <!-- Cooking Recap (Figma 3554:29929): recommended time + how long the user took to act -->
+                  <!-- Pancake Recap (Figma 3557:45034): recipe time + real extra time (orange), TOTAL -->
                   <div class="t3-guided-recap">
-                    <div class="t3-guided-recap-title">Cooking Recap</div>
+                    <div class="t3-guided-recap-title">Pancake Recap</div>
                     <div class="t3-guided-recap-rows">
-                      <div class="t3-guided-recap-row"><span>First Side</span><span id="t3RecapFirst">3:00</span></div>
-                      <div class="t3-guided-recap-row"><span>Second Side</span><span id="t3RecapSecond">1:00</span></div>
-                      <div class="t3-guided-recap-row"><span>Extra Time</span><span id="t3RecapExtra">0:00</span></div>
+                      <div class="t3-guided-recap-sides">
+                        <div class="t3-guided-recap-row"><span>First Side</span><span class="t3-recap-time"><span id="t3RecapFirst">3:00</span><span class="t3-recap-extra" id="t3RecapFirstExtra">+ 0s</span></span></div>
+                        <div class="t3-guided-recap-row"><span>Second Side</span><span class="t3-recap-time"><span id="t3RecapSecond">1:00</span><span class="t3-recap-extra" id="t3RecapSecondExtra">+ 0s</span></span></div>
+                      </div>
+                      <div class="t3-guided-recap-line"></div>
+                      <div class="t3-guided-recap-row is-total"><span>TOTAL</span><span class="t3-recap-total" id="t3RecapTotal">4:00</span></div>
                     </div>
                   </div>
                   <div class="t3-guided-modal-btns is-center">
@@ -2250,6 +2253,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261201-103424"></script>
+  <script src="./app.js?v=20261201-110232"></script>
 </body>
 </html>

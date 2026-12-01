@@ -8021,10 +8021,10 @@ body.is-test-mode .test-mode-exit-hotspot {
   white-space: nowrap;
 }
 
-/* Done popup with Cooking Recap (Figma 3451:25661 / dialog 3554:29844): 625x324, #303238,
-   32px padding, title 32/600, recap title Profile Text 26/500, rows Profile Display 26/600 */
+/* Done popup with Pancake Recap (Figma 3557:45034 / dialog 625x316): #303238, 32px padding,
+   title 32/600, recap title Profile Text 26/500, rows Profile Display 22/600, extra time #E75B1F */
 .t3-guided-modal-card.is-done-modal.is-recap {
-  height: 324px;
+  height: 316px;
   padding: 32px;
   justify-content: flex-start;
   gap: 24px;
@@ -8050,21 +8050,49 @@ body.is-test-mode .test-mode-exit-hotspot {
   color: #ffffff;
 }
 .t3-guided-recap-rows {
-  width: 317px;
+  width: 305px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
+.t3-guided-recap-sides {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .t3-guided-recap-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  height: 22px;
   font-family: "Profile Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 26px;
-  letter-spacing: 0.52px;
+  line-height: 22px;
+  letter-spacing: 0.44px;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.t3-recap-time {
+  display: flex;
+  gap: 10px;
+  width: 116px;
+}
+.t3-recap-time > span:first-child {
+  width: 54px;
+  text-align: center;
+}
+.t3-recap-extra {
+  color: #e75b1f;
+}
+.t3-guided-recap-line {
+  height: 1px;
+  background: #999999;
+}
+.t3-recap-total {
+  width: 141px;
+  text-align: center;
 }
 .t3-guided-modal-card.is-recap .t3-guided-modal-btn.is-done-btn {
   width: 104px;
