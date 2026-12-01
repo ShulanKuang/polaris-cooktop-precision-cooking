@@ -197,7 +197,7 @@ To prevent unintentional viewport shifting, bounce, or accidental zooming when p
   | Step | Card text | Button | Behaviour |
   |---|---|---|---|
   | 0 | Preheat pan to 400ºF. Please wait... | Preheating... (disabled) | Auto-advances to Step 1 when preheat finishes |
-  | 1 | Start with a clean pan. | Next | |
+  | 1 | Preheat complete. Start with a clean pan. | Next | |
   | 2 | Add butter to the pan. | Next | |
   | 3 | Pour pancake batter. Cook for 3 mins. | ⏱ Start 3 mins timer → Cooking... | Countdown 3:00 → 0:00 in **20 s** (prototype speed), chime, auto-advance to Step 4 |
   | 4 | Flip the pancake now. | ✓ Flipped | No tap for **5 s** → orange card + red **"Overcooking 0:01…"** count-up (real seconds) with a chime every ~2.2 s until Flipped |
