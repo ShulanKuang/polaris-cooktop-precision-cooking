@@ -433,7 +433,7 @@ stateDiagram-v2
 ## 2026-11-30 Update: 6-Step Guided Cooking, Start Steps Button, Knob-Accurate Burner Screens
 
 1. **Guided cooking rebuilt to Figma section `3436:25475`**: Preheat + Steps 1-6 (see README §5 for the step table).
-   - Steps 3/5 need their timer started. The timer runs at prototype speed (`T3_GUIDED_TIMERS`: 3:00 in 20 s, 1:00 in 8 s), then chimes and auto-advances.
+   - Step 3 needs its timer started (3:00 in 20 s); step 5 starts its timer by itself when Flipped is tapped (1:00 in 15 s, `auto: true` in `T3_GUIDED_TIMERS`). Both chime and auto-advance.
    - Steps 4/6 wait for Flipped / Done. After `T3_OVERCOOK_DELAY_MS` (5 s) the card turns orange (`#e75b1f` 2px border) with a red "Overcooking m:ss" count-up and `playTimerNotificationSound()` every `T3_OVERCOOK_CHIME_MS` (2.2 s).
    - Start Next One goes straight to Step 1 (the "Ready to make another pancake?" modal is no longer used).
    - Back navigation only (swipe/tap earlier card); `clearT3GuidedTimers()` also runs when leaving the screen.
