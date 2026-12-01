@@ -8020,3 +8020,57 @@ body.is-test-mode .test-mode-exit-hotspot {
   text-align: right;
   white-space: nowrap;
 }
+
+/* Done popup with Cooking Recap (Figma 3451:25661 / dialog 3554:29844): 625x324, #303238,
+   32px padding, title 32/600, recap title Profile Text 26/500, rows Profile Display 26/600 */
+.t3-guided-modal-card.is-done-modal.is-recap {
+  height: 324px;
+  padding: 32px;
+  justify-content: flex-start;
+  gap: 24px;
+}
+.t3-guided-modal-card.is-recap .t3-guided-modal-heading {
+  font-size: 32px;
+  line-height: 32px;
+  letter-spacing: 0.64px;
+}
+.t3-guided-recap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: -4px; /* title -> recap gap is 20px in Figma (card gap is 24px) */
+}
+.t3-guided-recap-title {
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: 0.52px;
+  color: #ffffff;
+}
+.t3-guided-recap-rows {
+  width: 317px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.t3-guided-recap-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Profile Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: 0.52px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.t3-guided-modal-card.is-recap .t3-guided-modal-btn.is-done-btn {
+  width: 104px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 26px;
+  line-height: 26px;
+  letter-spacing: 0.52px;
+}

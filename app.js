@@ -3952,10 +3952,29 @@
     updateScreenBadge("guidedCooking");
   }
 
+  // Cooking Recap (Done popup): seconds the user took to tap Flipped (step 4) and Done (step 6)
+  const t3Recap = { waitStart: {}, wait: {} };
+  function endGuidedWait(step) {
+    if (t3Recap.waitStart[step]) {
+      t3Recap.wait[step] = (Date.now() - t3Recap.waitStart[step]) / 1000;
+      t3Recap.waitStart[step] = null;
+    }
+  }
+  function fillGuidedRecap() {
+    const w4 = Math.round(t3Recap.wait[4] || 0);
+    const w6 = Math.round(t3Recap.wait[6] || 0);
+    const set = (id, sec) => { const el = document.getElementById(id); if (el) el.textContent = formatGuidedClock(sec); };
+    set("t3RecapFirst", T3_GUIDED_TIMERS[3].total + w4);
+    set("t3RecapSecond", T3_GUIDED_TIMERS[5].total + w6);
+    set("t3RecapExtra", w4 + w6);
+  }
+
   // Steps 4 / 6: wait for the user; after 5 s start the red overcooking count-up + repeating chime
   function armGuidedOvercook(step) {
     clearT3GuidedTimers();
     setGuidedStep(step, "waiting", true);
+    t3Recap.waitStart[step] = Date.now();
+    t3Recap.wait[step] = 0;
     t3OvercookDelay = setTimeout(() => {
       t3OvercookDelay = null;
       if (t3Stage !== "guidedCooking" || t3GuidedStep !== step) return;
@@ -7720,6 +7739,7 @@
     if (els.t3GuidedBtnFlipped) {
       els.t3GuidedBtnFlipped.addEventListener("click", (e) => {
         e.stopPropagation();
+        endGuidedWait(4);
         clearT3GuidedTimers();
         // Step 5 needs no "Start 1 min timer" tap: the countdown starts by itself (Cooking...)
         startGuidedTimer(5, true);
@@ -7731,8 +7751,10 @@
       els.t3GuidedBtnDone4.addEventListener("click", (e) => {
         e.stopPropagation();
         playSound("touch");
+        endGuidedWait(6);
         clearT3GuidedTimers();
         setGuidedStep(T3_GUIDED_LAST, "idle", false);
+        fillGuidedRecap();
         if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = false;
       });
     }
