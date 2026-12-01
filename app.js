@@ -3680,7 +3680,7 @@
   const T3_GUIDED_LAST = 6;
   const T3_GUIDED_TIMERS = {
     3: { total: 180, ms: 20000, label: "Start 3 mins timer" },
-    5: { total: 60, ms: 8000, label: "Start 1 min timer" }
+    5: { total: 60, ms: 15000, label: "Start 1 min timer", auto: true }
   };
   const T3_OVERCOOK_STEPS = [4, 6];
   const T3_OVERCOOK_DELAY_MS = 5000;
@@ -3779,8 +3779,12 @@
   function goBackToGuidedStep(target) {
     if (!canGuidedGoBack() || target < 1 || target >= t3GuidedStep) return false;
     clearT3GuidedTimers();
-    setGuidedStep(target, "idle", true);
-    playSound("touch");
+    if (T3_GUIDED_TIMERS[target] && T3_GUIDED_TIMERS[target].auto) {
+      startGuidedTimer(target, true);
+    } else {
+      setGuidedStep(target, "idle", true);
+      playSound("touch");
+    }
     return true;
   }
 
@@ -4004,11 +4008,11 @@
   }
 
   // Steps 3 / 5: count down (prototype speed), then chime and move on to the next step by itself
-  function startGuidedTimer(step) {
+  function startGuidedTimer(step, scroll = false) {
     const cfg = T3_GUIDED_TIMERS[step];
     if (!cfg) return;
     clearT3GuidedTimers();
-    setGuidedStep(step, "running", false);
+    setGuidedStep(step, "running", scroll);
     playSound("touch");
     const val = document.getElementById(`t3GuidedTimerVal${step}`);
     const fill = document.getElementById(`t3GuidedTimerFill${step}`);
@@ -7716,9 +7720,9 @@
     if (els.t3GuidedBtnFlipped) {
       els.t3GuidedBtnFlipped.addEventListener("click", (e) => {
         e.stopPropagation();
-        playSound("touch");
         clearT3GuidedTimers();
-        setGuidedStep(5, "idle");
+        // Step 5 needs no "Start 1 min timer" tap: the countdown starts by itself (Cooking...)
+        startGuidedTimer(5, true);
       });
     }
 
