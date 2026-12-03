@@ -7955,6 +7955,56 @@
       });
     }
 
+    // TOUCH DOTS: a dot follows each finger (or the pressed mouse) and is removed the moment it lifts.
+    // Toggle: "Touch Dots" button in the researcher toolbar (on by default, remembered). Listens in the
+    // capture phase so knobs and sliders that stop propagation still show the dot.
+    (function setupTouchDots() {
+      const btn = document.getElementById("btnTouchDots");
+      const dots = new Map();
+      let enabled = true;
+      try { enabled = localStorage.getItem("polaris_touch_dots") !== "0"; } catch (e) {}
+
+      function place(dot, e) {
+        dot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      }
+      function removeDot(id) {
+        const dot = dots.get(id);
+        if (dot) { dot.remove(); dots.delete(id); }
+      }
+      function clearAll() { [...dots.keys()].forEach(removeDot); }
+      function setEnabled(on) {
+        enabled = on;
+        if (btn) btn.classList.toggle("is-active", on);
+        try { localStorage.setItem("polaris_touch_dots", on ? "1" : "0"); } catch (e) {}
+        if (!on) clearAll();
+      }
+      window.setTouchDots = setEnabled;
+
+      window.addEventListener("pointerdown", (e) => {
+        if (!enabled) return;
+        removeDot(e.pointerId);
+        const dot = document.createElement("div");
+        dot.className = "touch-dot";
+        place(dot, e);
+        document.body.appendChild(dot);
+        dots.set(e.pointerId, dot);
+      }, { capture: true, passive: true });
+      window.addEventListener("pointermove", (e) => {
+        const dot = dots.get(e.pointerId);
+        if (dot) place(dot, e);
+      }, { capture: true, passive: true });
+      ["pointerup", "pointercancel"].forEach((type) =>
+        window.addEventListener(type, (e) => removeDot(e.pointerId), { capture: true, passive: true }));
+      // Safety nets: never leave a dot behind if an "up" event is lost.
+      window.addEventListener("blur", clearAll);
+      document.addEventListener("visibilitychange", clearAll);
+      window.addEventListener("touchend", (e) => { if (e.touches.length === 0) clearAll(); }, { capture: true, passive: true });
+      window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) clearAll(); }, { capture: true, passive: true });
+
+      if (btn) btn.addEventListener("click", () => setEnabled(!enabled));
+      setEnabled(enabled);
+    })();
+
     // TEST MODE: hide researcher toolbar, screen jumper and footer; keep only HMI screen + knobs.
     // Turn on: Test Mode button (or open the link with ?test=1). Stays on after reload.
     // Turn off: triple-tap the top-right corner of the page, or press Esc on a keyboard.

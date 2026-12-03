@@ -38,6 +38,9 @@ and never changes:
     again.
 - **Exit Test Mode** (to show the researcher toolbar): **triple-tap the top-right corner** of the
   screen. Tap **Test Mode** in the toolbar to hide it again.
+- **Touch dots:** a white dot shows under the participant's finger while it touches the screen and
+  disappears when they lift it, so iPad screen recordings show every tap and drag. Turn it on or off
+  with **Touch Dots** in the researcher toolbar (on by default; the setting is remembered).
 - **Jump to a screen:** with the toolbar showing, use the **Jump** dropdown.
 - **Something looks stuck:** close the home-screen app (swipe it away) and open it again, or reload
   the page in Safari.

@@ -8092,3 +8092,23 @@ body.is-test-mode .test-mode-exit-hotspot {
   line-height: 26px;
   letter-spacing: 0.52px;
 }
+
+
+/* ============================================== */
+/* TOUCH DOTS (screen-recording touch indicator)  */
+/* ============================================== */
+.touch-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none !important;
+  z-index: 2147483647;
+  will-change: transform;
+}
