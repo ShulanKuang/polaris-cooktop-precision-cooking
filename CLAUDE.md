@@ -4,6 +4,10 @@ Plain HTML/CSS/JS prototype (`index.html`, `app.js`, `styles.css`) for iPad user
 See `README.md` and `docs/master_reference.md` for screen/flow details; `GEMINI.md` holds the
 Antigravity agent's notes for the same project.
 
+`HANDOFF.md` is the guide for coworkers running tests or making changes while Shulan is away.
+If you are working on a coworker's machine (not Shulan's Mac), the local/iPad server is optional:
+the live link is what the iPad uses, and `scripts/publish.sh` still publishes it.
+
 ## Every change must reach all three links
 
 The user expects each requested change to show up on all of these right away (or after a refresh):

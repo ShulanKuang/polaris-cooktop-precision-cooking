@@ -2,6 +2,8 @@
 
 Interactive prototype for the **October 2026 Polaris Cooktop Precision Cooking User Testing**. Designed specifically for the **ROUX 6.75" appliance touchscreen** (1024 × 384 px) with dedicated researcher controls docked outside the appliance canvas, and an authentic **5-knob physical manifold** positioned beneath the display.
 
+> **Running tests or making changes while Shulan is away?** Start with [HANDOFF.md](HANDOFF.md).
+
 ---
 
 ## 🚀 Live Interactive Prototype Links
@@ -11,7 +13,7 @@ Interactive prototype for the **October 2026 Polaris Cooktop Precision Cooking U
   *Opens straight in Test Mode:* https://shulankuang.github.io/polaris-cooktop-precision-cooking/?task=3&test=1#task3
   *(Browsers may keep the page for up to 10 minutes — refresh once to get the latest version.)*
 
-* **📶 iPad / Lab Wi-Fi link**: `http://<this Mac's Wi-Fi IP>:8080/?task=3#task3` (currently `http://10.35.123.196:8080/?task=3#task3`)
+* **📶 iPad / Lab Wi-Fi link**: `http://<this Mac's Wi-Fi IP>:8080/?task=3#task3` (the address changes whenever the Mac reconnects; for testing without this Mac, use the live link)
   *(Zero-latency in-person testing; the iPad must be on the same Wi-Fi and the local server must be running.)*
 
 * **💻 Local link**: `http://localhost:8080/?task=3#task3`
