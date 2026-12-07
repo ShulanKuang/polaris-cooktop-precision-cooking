@@ -8360,3 +8360,22 @@ body.is-pc-explore .t3-explore-bar-cover {
 #t3ScreenBurnerStatus.is-status-main .t3-burner-text-tile > div { text-align: left; }
 #t3ScreenBurnerStatus.is-status-main #t3StatusBurnerRoller4 { z-index: 9; }
 #t3ScreenBurnerStatus.is-status-main .t3-active-burner-hotspot { left: 433px; top: 170px; width: 388px; height: 176px; }
+
+/* Large-burner Temperature tile mirrored onto the Pancakes / food Burners views (same spot as on
+   Burner Status .is-status-main) */
+.t3-burner-text-tile.t3-main-temp-mirror { display: none; }
+.t3-burner-text-tile.t3-main-temp-mirror.is-shown {
+  display: flex;
+  left: 521px;
+  top: 214px;
+  width: 300px;
+  height: 132px;
+  border-radius: 0 12px 12px 0;
+  align-items: flex-start;
+  padding-left: 110px;
+  padding-right: 16px;
+  z-index: 8;
+  pointer-events: none;
+}
+.t3-main-temp-mirror > div { text-align: left; }
+#t3ScreenPancakesPreheat .t3-burner-roller { z-index: 9; }

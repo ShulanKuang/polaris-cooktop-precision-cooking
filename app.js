@@ -1665,6 +1665,11 @@
     if (stage === "start" || stage === "burnerStatus") setT3PcExplore(false);
     // The screen always follows the knobs: no running burner -> plain Burners screen
     if (stage === "burnerStatus" && !getT3StatusBurner()) stage = "start";
+    // Pancakes still cooking on Front Left keeps its Burners view (other burners show live on it)
+    if ((stage === "start" || stage === "burnerStatus") && t3PancakesActive && isT3KnobOn(1)) {
+      stage = "pancakesPreheat";
+      activePrcKnobIndex = 1;
+    }
     // A steak still cooking on a left burner keeps its tile: Burners shows the food status screen
     if ((stage === "start" || stage === "burnerStatus")) {
       let steakOn = false;
@@ -2007,10 +2012,14 @@
       if (typeof updateSteakTile === "function") updateSteakTile();
       // Right-side burner rollers on this screen show the knobs' real state (e.g. largest burner PRC)
       syncAllT3RollersWithKnobs();
+      updateMainTempMirror();
       updateFoodBurnerStatusDisplay();
     }
 
     if (stage === "pancakesPreheat") {
+      // Live right-side burners + large-burner Temperature tile on this Burners view
+      syncAllT3RollersWithKnobs();
+      updateMainTempMirror();
       const isKnob2Off = !knobsState[1] || Math.abs(knobsState[1].angle) <= 12;
       if (els.t3PancakesBurnerOffRL) {
         els.t3PancakesBurnerOffRL.hidden = !isKnob2Off;
@@ -2142,28 +2151,68 @@
     if (r2) list.push(r2);
     const r3 = document.getElementById(`t3FoodBurnerRoller${index}`);
     if (r3) list.push(r3);
+    const r4 = document.getElementById(`t3PancakesBurnerRoller${index}`);
+    if (r4) list.push(r4);
     return list;
   }
 
   // Burners screen used for food/steak (Figma 2327:15934) is a static picture: give it live copies of
   // the right-side burner rollers (3, 4, 5) so e.g. the largest burner shows ON/PRC/levels there too.
-  function setupFoodStatusRollers() {
-    const scr = els.t3ScreenFoodBurnerStatus;
-    if (!scr || document.getElementById("t3FoodBurnerRoller4")) return;
-    const anchor = scr.querySelector(".t3-food-status-card");
+  // The Pancakes Burners screen (Figma 3299:24045) is a static picture too.
+  function cloneStatusRollersInto(scr, prefix, anchor) {
+    if (!scr || document.getElementById(`${prefix}4`)) return;
     [3, 4, 5].forEach((n) => {
       const src = document.getElementById(`t3StatusBurnerRoller${n}`);
       if (!src) return;
       const clone = src.cloneNode(true);
-      clone.id = `t3FoodBurnerRoller${n}`;
+      clone.id = `${prefix}${n}`;
       clone.setAttribute("aria-hidden", "true");
       clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-      clone.querySelectorAll("mask").forEach((m) => { m.id = `mt3FoodBurnerRoller${n}`; });
-      clone.querySelectorAll("[mask]").forEach((el) => el.setAttribute("mask", `url(#mt3FoodBurnerRoller${n})`));
+      clone.querySelectorAll("mask").forEach((m) => { m.id = `m${prefix}${n}`; });
+      clone.querySelectorAll("[mask]").forEach((el) => el.setAttribute("mask", `url(#m${prefix}${n})`));
       scr.insertBefore(clone, anchor ? anchor.nextSibling : null);
     });
   }
+  function setupFoodStatusRollers() {
+    const food = els.t3ScreenFoodBurnerStatus;
+    cloneStatusRollersInto(food, "t3FoodBurnerRoller", food && food.querySelector(".t3-food-status-card"));
+    const pan = els.t3ScreenPancakesPreheat;
+    cloneStatusRollersInto(pan, "t3PancakesBurnerRoller", pan && pan.querySelector(".t3-screen-bg"));
+    // Large-burner Temperature tile mirrored onto these Burners views (filled from the status tile)
+    [food, pan].forEach((scr) => {
+      const src = document.getElementById("t3BurnerTextTile");
+      if (!scr || !src || scr.querySelector(".t3-main-temp-mirror")) return;
+      const tile = src.cloneNode(true);
+      tile.removeAttribute("id");
+      tile.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      tile.classList.add("t3-main-temp-mirror");
+      scr.appendChild(tile);
+    });
+  }
   setupFoodStatusRollers();
+
+  // Large-burner Temperature tile on the Pancakes / food Burners views: copies the status tile's text
+  // (live preheat count-up -> complete) and shows while the large burner runs Temperature.
+  function updateMainTempMirror() {
+    const src = document.getElementById("t3BurnerTextTile");
+    const on = (typeof t3TempRunningBurner !== "undefined") && t3TempRunningBurner === 4 && isT3KnobOn(4);
+    document.querySelectorAll(".t3-main-temp-mirror").forEach((tile) => {
+      tile.classList.toggle("is-shown", on);
+      if (!src) return;
+      tile.classList.toggle("is-complete", src.classList.contains("is-complete"));
+      const from = src.children, to = tile.children;
+      for (let i = 0; i < from.length && i < to.length; i++) {
+        if (to[i].textContent !== from[i].textContent) to[i].textContent = from[i].textContent;
+        to[i].style.display = from[i].style.display;
+      }
+    });
+  }
+  (function watchMainTempTile() {
+    const src = document.getElementById("t3BurnerTextTile");
+    if (src && window.MutationObserver) {
+      new MutationObserver(updateMainTempMirror).observe(src, { subtree: true, childList: true, characterData: true, attributes: true });
+    }
+  })();
 
   function syncAllT3RollersWithKnobs() {
     [1, 2, 3, 4, 5].forEach(i => {
@@ -2422,15 +2471,18 @@
       clearInterval(t3PreheatInterval);
       t3PreheatInterval = null;
     }
-    if (t3PancakesPreheatInterval) {
-      clearInterval(t3PancakesPreheatInterval);
-      t3PancakesPreheatInterval = null;
-    }
-    if (typeof clearT3GuidedTimers === "function") {
-      clearT3GuidedTimers();
-    }
-    if (els.t3PancakesBurnerTile) {
-      els.t3PancakesBurnerTile.classList.remove("is-reached");
+    // Pancakes still cooking on Front Left (another burner is being set up): keep its preheat/reached state
+    if (!t3PancakesActive) {
+      if (t3PancakesPreheatInterval) {
+        clearInterval(t3PancakesPreheatInterval);
+        t3PancakesPreheatInterval = null;
+      }
+      if (typeof clearT3GuidedTimers === "function") {
+        clearT3GuidedTimers();
+      }
+      if (els.t3PancakesBurnerTile) {
+        els.t3PancakesBurnerTile.classList.remove("is-reached");
+      }
     }
     if (typeof hideT3CompleteToast === "function") {
       hideT3CompleteToast();
@@ -2608,7 +2660,8 @@
             activePrcKnobIndex = null;
             if (els.tStartActiveBurner1) els.tStartActiveBurner1.hidden = true;
             if (els.t3PancakesBurnerTile) els.t3PancakesBurnerTile.classList.remove("is-reached");
-            showT3Screen("start");
+            // A temperature burner still on (e.g. Rear Left) keeps its Burner Status
+            showT3Screen(getT3StatusBurner() ? "burnerStatus" : "start");
           }
           updateCooktopActiveState();
           updateNavbarState();
@@ -2730,7 +2783,9 @@
         cancelT3BurnerArc(targetIndex);
       }
       currentT3BurnerLevels[targetIndex] = "prc";
-      if (t3Stage === "start" || t3Stage === "burnerStatus" || t3Stage === "foodBurnerStatus") {
+      // From the Pancakes Burners view only the right-side burners start a new Precision Cooking
+      const pancakesViewNewBurner = (t3Stage === "pancakesPreheat" && (targetIndex === 4 || targetIndex === 5));
+      if (t3Stage === "start" || t3Stage === "burnerStatus" || t3Stage === "foodBurnerStatus" || pancakesViewNewBurner) {
         activePrcKnobIndex = index;
       } else if (t3PcExplore && (targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5)) {
         // Exploring from the PC card: this knob becomes the Precision Cooking burner and START turns on.
@@ -2745,7 +2800,7 @@
       // Translate strip to center index 11 (temp icon)
       updateRollersStrip(11);
 
-      if ((targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5) && (t3Stage === "start" || t3Stage === "burnerStatus" || t3Stage === "foodBurnerStatus")) {
+      if ((targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5) && (t3Stage === "start" || t3Stage === "burnerStatus" || t3Stage === "foodBurnerStatus" || pancakesViewNewBurner)) {
         if (els.t3ToastCard) {
           els.t3ToastCard.classList.remove("is-visible", "is-dismissing");
           els.t3ToastCard.setAttribute("hidden", "");
@@ -3292,7 +3347,9 @@
       ? els.t3ScreenBurnerStatus
       : (t3Stage === "foodBurnerStatus" && els.t3ScreenFoodBurnerStatus && !els.t3ScreenFoodBurnerStatus.hidden)
         ? els.t3ScreenFoodBurnerStatus
-        : els.t3ScreenStart;
+        : (t3Stage === "pancakesPreheat" && els.t3ScreenPancakesPreheat && !els.t3ScreenPancakesPreheat.hidden)
+          ? els.t3ScreenPancakesPreheat
+          : els.t3ScreenStart;
 
     if (els.t3ScreenTemperature && outgoingScreen) {
       t3Stage = "temperature";
@@ -3701,10 +3758,14 @@
 
   // PANCAKES PREHEAT (Figma 3299:24045)
   let t3PancakesPreheatInterval = null;
+  // var: read by showT3ScreenInstant/setKnobAngle, which can run before this line
+  var t3PancakesActive = false; // Pancakes started on Front Left (its Burners view is pancakesPreheat)
   let lastPancakesStage = "pancakesCookware";
 
   function startT3PancakesPreheat() {
+    t3PancakesActive = false;
     clearT3Timers();
+    t3PancakesActive = true;
     showT3Screen("pancakesPreheat");
     playSound("toggleOn");
 
@@ -5439,7 +5500,14 @@
   function setKnobAngle(index, angle, animate = false, updateBurner = true) {
     const k = knobsState[index - 1];
     if (!k) return;
-    if (Math.abs(angle) <= 12 && index === t3TempRunningBurner) t3TempRunningBurner = null;
+    if (Math.abs(angle) <= 12 && index === t3TempRunningBurner) {
+      // Another burner still running Temperature (e.g. Rear Left from Task 1) becomes the status burner
+      let rlIsFood = false;
+      try { rlIsFood = t3FoodBurnerKind[2] === "food"; } catch (e) { rlIsFood = false; }
+      t3TempRunningBurner = (index !== 2 && isT3KnobOn(2) && !rlIsFood) ? 2 : null;
+    }
+    if (Math.abs(angle) <= 12 && index === 1) t3PancakesActive = false;
+    if (index === 4) setTimeout(() => { try { updateMainTempMirror(); } catch (e) {} }, 0);
     k.angle = angle;
     const dial = document.getElementById(`knobDial${index}`);
     const light = document.getElementById(`knobLight${index}`);
