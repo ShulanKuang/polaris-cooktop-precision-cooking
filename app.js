@@ -1466,6 +1466,13 @@
   const currentT3BurnerLevels = { 1: "off", 2: "off", 3: "off", 4: "off", 5: "off" };
   const t3BurnerTargetTemps = { 1: 350, 2: 350, 4: 350, 5: 350 };
   let activePrcKnobIndex = 1;
+  // PC CARD explore: browsing Precision Cooking from the guide card, no burner chosen, START disabled
+  let t3PcExplore = false;
+  function setT3PcExplore(on) {
+    t3PcExplore = Boolean(on);
+    document.body.classList.toggle("is-pc-explore", t3PcExplore);
+  }
+  window.setT3PcExplore = setT3PcExplore;
   let t3Stage = "start"; // "start" | "turnknob" | "spotlight" | "temperature" | "preheat" | "completed" | "burnerStatus"
   let transitionCookwareToTemperature = null;
   let transitionTemperatureToCookware = null;
@@ -1598,6 +1605,7 @@
   window.getT3StatusBurner = getT3StatusBurner;
 
   function showT3ScreenInstant(stage) {
+    if (stage === "start" || stage === "burnerStatus") setT3PcExplore(false);
     // The screen always follows the knobs: no running burner -> plain Burners screen
     if (stage === "burnerStatus" && !getT3StatusBurner()) stage = "start";
     if (state.currentTask === 1) {
@@ -2501,7 +2509,7 @@
 
     if (t3Stage !== "start" && t3Stage !== "burnerStatus") {
       const activeKnob = activePrcKnobIndex || 1;
-      if (index === activeKnob && isOff) {
+      if (index === activeKnob && isOff && !t3PcExplore) {
         if (t3Stage === "guidedCooking") {
           finishGuidedCookingAndTurnOff();
           return;
@@ -2593,6 +2601,13 @@
       currentT3BurnerLevels[targetIndex] = "prc";
       if (t3Stage === "start" || t3Stage === "burnerStatus") {
         activePrcKnobIndex = index;
+      } else if (t3PcExplore && (targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5)) {
+        // Exploring from the PC card: this knob becomes the Precision Cooking burner and START turns on.
+        // The screen stays where the user is; the click plays when the burner turns active.
+        activePrcKnobIndex = index;
+        setT3PcExplore(false);
+        startT3BurnerArc(targetIndex, { transitToSpotlight: false });
+        updateT3PcBurnerIdentity();
       }
 
       // Translate strip to center index 11 (temp icon)
@@ -2810,6 +2825,7 @@
     if (t3Stage === "digipad") {
       try { fromTempRun = digipadSourceScreen === "tempRun"; } catch (e) {}
     }
+    if (t3PcExplore) return 0; // exploring: no burner picked yet
     return fromTempRun ? 2 : (activePrcKnobIndex || 1);
   }
 
@@ -4600,6 +4616,9 @@
   //   Only the physical knobs may turn a burner off, so the knob and burner state are kept.
   function cancelT3A(turnOffBurner = true) {
     t3NavSeq++;
+    const wasExplore = t3PcExplore;
+    setT3PcExplore(false);
+    if (wasExplore) turnOffBurner = false; // exploring had no burner: leave every knob as it is
     clearT3Timers();
     dismissPrcTimerAndToast();
     ensureNavbarVisible();
@@ -7937,6 +7956,44 @@
       window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) clearAll(); }, { capture: true, passive: true });
 
       if (btn) btn.addEventListener("click", () => setEnabled(!enabled));
+      setEnabled(enabled);
+    })();
+
+    // PC CARD (A/B test): toolbar toggle shows the Precision Cooking guide card on the Burners screen
+    // (Figma 3584:23954). Explore opens Precision Cooking to browse every mode with START disabled;
+    // turning a knob to PRC picks that burner and turns START on. Off by default; remembered.
+    (function setupPcCard() {
+      const btn = document.getElementById("btnPcCard");
+      const screen = document.getElementById("t3ScreenStart");
+      const runningCard = document.getElementById("tStartActiveBurner1");
+      const explore = document.getElementById("t3BtnPcCardExplore");
+      let enabled = false;
+      try { enabled = localStorage.getItem("polaris_pc_card") === "1"; } catch (e) {}
+
+      function refresh() {
+        // A running Precision Cooking burner card takes the left side, so the guide card steps aside
+        const show = enabled && !(runningCard && !runningCard.hidden);
+        if (screen) screen.classList.toggle("is-pc-card", show);
+      }
+      function setEnabled(on) {
+        enabled = Boolean(on);
+        if (btn) btn.classList.toggle("is-active", enabled);
+        try { localStorage.setItem("polaris_pc_card", enabled ? "1" : "0"); } catch (e) {}
+        refresh();
+      }
+      window.setPcCard = setEnabled;
+
+      if (runningCard) new MutationObserver(refresh).observe(runningCard, { attributes: true, attributeFilter: ["hidden"] });
+      if (btn) btn.addEventListener("click", () => setEnabled(!enabled));
+      if (explore) {
+        explore.addEventListener("click", () => {
+          if (t3Stage !== "start") return;
+          playSound("touch");
+          setT3PcExplore(true);
+          activePrcKnobIndex = null;
+          transitionToT3Temperature();
+        });
+      }
       setEnabled(enabled);
     })();
 

@@ -8112,3 +8112,49 @@ body.is-test-mode .test-mode-exit-hotspot {
   z-index: 2147483647;
   will-change: transform;
 }
+
+
+/* ------------------------------------------------------------------------------------------ */
+/* PC CARD A/B test (Figma 3584:23954): guide card on the Burners screen, burners moved right. */
+/* #t3ScreenStart.is-pc-card is set while the toolbar "PC Card" is on and no PC burner card    */
+/* (tStartActiveBurner1) is showing. body.is-pc-explore disables every Precision Cooking START. */
+/* ------------------------------------------------------------------------------------------ */
+.t3-start-bg-pc-card,
+.t3-pc-card-explore { display: none; }
+#t3ScreenStart.is-pc-card .t3-start-bg-default { display: none; }
+#t3ScreenStart.is-pc-card .t3-start-bg-pc-card { display: block; }
+#t3ScreenStart.is-pc-card .t3-pc-card-explore {
+  display: block;
+  position: absolute;
+  left: 64px;               /* Figma x 154 in the 1024 frame */
+  top: 262px;
+  width: 149px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;  /* the Explore pill is in the background image */
+  z-index: 125;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+#t3ScreenStart.is-pc-card .t3-pc-card-explore:active {
+  background: rgba(0, 0, 0, 0.16);
+  transform: scale(0.97);
+}
+/* Burners sit where the card layout draws them (Figma centres minus current centres) */
+#t3ScreenStart.is-pc-card .t3-burner-roller.burner-rl,
+#t3ScreenStart.is-pc-card .t3-burner-roller.burner-fl { transform: translateX(122.5px); }
+#t3ScreenStart.is-pc-card .t3-burner-roller.burner-rc { transform: translateX(120px); }
+#t3ScreenStart.is-pc-card .t3-burner-roller.burner-main { transform: translateX(118px); }
+#t3ScreenStart.is-pc-card .t3-burner-roller.burner-rr { transform: translateX(115.5px); }
+
+body.is-pc-explore .t3-temp-start-btn,
+body.is-pc-explore .t3-digipad-start-btn,
+body.is-pc-explore .t3-recipe-start-btn,
+body.is-pc-explore .t3-beef-start-btn {
+  opacity: 0.35 !important;
+  pointer-events: none !important;
+  filter: grayscale(1);
+}

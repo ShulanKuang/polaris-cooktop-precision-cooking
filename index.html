@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-110645">
+  <link rel="stylesheet" href="./styles.css?v=20261207-112345">
 </head>
 <body>
   <div class="test-environment">
@@ -30,6 +30,11 @@
         <button type="button" class="test-mode-btn" id="btnTouchDots" title="Show a dot where the screen is touched (for screen recordings)">
           <span class="test-mode-icon">●</span>
           <span class="test-mode-label">Touch Dots</span>
+        </button>
+        <!-- PC CARD: A/B test. On = Burners screen shows the Precision Cooking guide card with Explore. -->
+        <button type="button" class="test-mode-btn" id="btnPcCard" title="Show the Precision Cooking guide card on the Burners screen (A/B test)">
+          <span class="test-mode-icon">▣</span>
+          <span class="test-mode-label">PC Card</span>
         </button>
         <!-- START OVER: reloads the prototype fresh for the next participant (all knobs off,
              default temperatures, doneness, guided-cooking and ingredient state cleared). -->
@@ -366,7 +371,11 @@
 
             <!-- 1. SCREEN: 3A-START (ALL BURNERS OFF) -->
             <div class="t3-screen" id="t3ScreenStart">
-              <img class="t3-screen-bg" src="./assets/task3a-start-burners.png" alt="Burners Home - All Burners Off">
+              <img class="t3-screen-bg t3-start-bg-default" src="./assets/task3a-start-burners.png" alt="Burners Home - All Burners Off">
+              <!-- PC CARD (A/B test, toolbar "PC Card"): Burners screen with the Precision Cooking guide card,
+                   burners moved right (Figma 3584:23954). Explore browses Precision Cooking with START disabled. -->
+              <img class="t3-screen-bg t3-start-bg-pc-card" src="./assets/task3a-start-burners-pc-card.png" alt="" aria-hidden="true">
+              <button type="button" class="t3-pc-card-explore" id="t3BtnPcCardExplore" aria-label="Explore Precision Cooking"></button>
               <!-- Back button (< Burners) -->
               <button type="button" class="t3-back-btn" id="t3BtnBackFromStart" aria-label="Back to Burners"></button>
               <!-- Dynamic Animated Burner Rollers (All 5 Screen Burners) -->
@@ -2258,6 +2267,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261207-110645"></script>
+  <script src="./app.js?v=20261207-112345"></script>
 </body>
 </html>

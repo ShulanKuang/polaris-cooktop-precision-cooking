@@ -41,6 +41,11 @@ and never changes:
 - **Touch dots:** a white dot shows under the participant's finger while it touches the screen and
   disappears when they lift it, so iPad screen recordings show every tap and drag. Turn it on or off
   with **Touch Dots** in the researcher toolbar (on by default; the setting is remembered).
+- **PC Card (A/B test):** the **PC Card** button in the researcher toolbar shows a Precision Cooking
+  card on the Burners screen (Figma 3584:23954). Its **Explore** button opens Precision Cooking so the
+  participant can browse every mode, but **START stays disabled** until they turn a knob to **PRC**;
+  then that burner is picked and START turns on. Off by default; the setting is remembered, so check
+  it before each participant (button is pink when on).
 - **Jump to a screen:** with the toolbar showing, use the **Jump** dropdown.
 - **Something looks stuck:** close the home-screen app (swipe it away) and open it again, or reload
   the page in Safari.
