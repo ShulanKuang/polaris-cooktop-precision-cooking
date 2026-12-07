@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-120138">
+  <link rel="stylesheet" href="./styles.css?v=20261207-140516">
 </head>
 <body>
   <div class="test-environment">
@@ -157,6 +157,7 @@
               <option value="t3:pancakesPreheat">3C-pancakesPreheat (Pancakes Preheating - Figma 3299:24045)</option>
               <option value="t3:pancakesPreheatDone">3C-pancakesPreheatDone (Pancakes 400°F Reached - Figma 3299:24163)</option>
               <option value="t3:guidedCooking">3C-guidedCooking (Pancakes Guided Cooking - Figma 3321:34955)</option>
+              <option value="t3:steakGuided">3C-steakGuided (Steak Guided Cooking - Figma 3584:24099)</option>
               <option value="t3:beefMenu">3-beefmenu (Beef Menu 6-Tile Drawer)</option>
               <option value="t3:beefType">3C-beefType (Beef Cuts Selection)</option>
               <option value="t3:beefDoneness">3C-beefDoneness (Doneness Selection)</option>
@@ -1875,7 +1876,7 @@
             <!-- SCREEN: 3C-PANCAKES-GUIDED (PANCAKES STEP-BY-STEP GUIDED COOKING - FIGMA 3321:34955 & SECTION 3436:25475) -->
             <div class="t3-screen" id="t3ScreenGuidedCooking" hidden>
               <!-- Clean background with Rail, Status Bar, Header, Pancake Preview, and Burner Badge -->
-              <img class="t3-screen-bg" src="./assets/task3c/pancakes/guided_clean_bg_v2.png" alt="Guided Cooking Background">
+              <img class="t3-screen-bg" id="t3GuidedBgImg" src="./assets/task3c/pancakes/guided_clean_bg_v2.png" alt="Guided Cooking Background">
 
               <!-- Cooktop Hot Status Indicator (Figma 3321:34955 / 3321:36716) 12px left of Beta tag -->
               <div class="t3-guided-hot-indicator" id="t3GuidedHotIndicator" aria-label="Cooktop Hot">
@@ -1989,6 +1990,192 @@
                   </div>
 
                 </div>
+
+                <!-- STEAK step-by-step track (Figma section 3584:24099). Shown instead of the pancake
+                     track when the guided screen runs the steak recipe (body/screen .is-steak). -->
+                <div class="t3-guided-cards-track t3-steak-track" id="t3SteakTrack" data-step="0">
+                  <div class="t3-guided-card is-preheat is-active" data-step="0">
+                    <div class="t3-guided-card-body is-preheat-body">
+                      <div class="t3-guided-card-text">Preheat pan to 435ºF.<br>Please wait...</div>
+                      <div class="t3-guided-preheating-info">
+                        <div class="t3-guided-flame-row">
+                          <img class="t3-guided-flame-icon" src="./assets/task3c/pancakes/guided_flame.svg" alt="Flame">
+                          <span class="t3-guided-flame-text">Heating to 435ºF</span>
+                        </div>
+                        <div class="t3-guided-bar-track">
+                          <div class="t3-guided-bar-fill" id="t3SteakPreheatFill"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="1">
+                    <div class="t3-guided-card-num">1</div>
+                    
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Preheat complete.<br>Start with a clean pan.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="2">
+                    <div class="t3-guided-card-num">2</div>
+                    
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Add 2 tbsp high-heat oil.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="3">
+                    <div class="t3-guided-card-num">3</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
+                          <span class="t3-guided-timer-val">0:00</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Add the seasoned steak.<br>Sear for 2:00.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="4">
+                    <div class="t3-guided-card-num">4</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-overcook" hidden>
+                        <span class="t3-guided-overcook-label">Overcooking</span>
+                        <span class="t3-guided-overcook-val">0:00</span>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Flip the steak now.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="5">
+                    <div class="t3-guided-card-num">5</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
+                          <span class="t3-guided-timer-val">0:00</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Sear the second side for 2 min.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="6">
+                    <div class="t3-guided-card-num">6</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer t3-steak-temp-adjust" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon t3-steak-thermo-icon" src="./assets/task3c/steak/steak_thermo.svg" alt="Temperature">
+                          <span class="t3-guided-timer-val">375°F</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill"></div>
+                        </div>
+                      </div>
+                      <div class="t3-guided-overcook" hidden>
+                        <span class="t3-guided-overcook-label">Overcooking</span>
+                        <span class="t3-guided-overcook-val">0:00</span>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text"><span class="t3-steak-text-flip">Flip the steak.</span><span class="t3-steak-text-adjust">Temperature is adjusted for baste steps.</span><span class="t3-steak-text-reached">Temperature reached, ready for next step.</span></div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="7">
+                    <div class="t3-guided-card-num">7</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
+                          <span class="t3-guided-timer-val">0:00</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Cook for 4:15.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="8">
+                    <div class="t3-guided-card-num">8</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-overcook" hidden>
+                        <span class="t3-guided-overcook-label">Overcooking</span>
+                        <span class="t3-guided-overcook-val">0:00</span>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Flip the steak.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="9">
+                    <div class="t3-guided-card-num">9</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
+                          <span class="t3-guided-timer-val">0:00</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Add garlic and thyme.<br>Baste until the timer ends.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="10">
+                    <div class="t3-guided-card-num">10</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-overcook" hidden>
+                        <span class="t3-guided-overcook-label">Overcooking</span>
+                        <span class="t3-guided-overcook-val">0:00</span>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Move the steak to a plate.<br>Turn off the burner.</div>
+                    </div>
+                  </div>
+
+                  <div class="t3-guided-card" data-step="11">
+                    <div class="t3-guided-card-num">11</div>
+                    <div class="t3-guided-card-header-row">
+                      <div class="t3-guided-card-timer" hidden>
+                        <div class="t3-guided-timer-row">
+                          <img class="t3-guided-timer-icon" src="./assets/task3c/pancakes/guided_timer.svg" alt="Timer">
+                          <span class="t3-guided-timer-val">0:00</span>
+                        </div>
+                        <div class="t3-guided-bar-track is-timer-bar">
+                          <div class="t3-guided-bar-fill"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="t3-guided-card-body">
+                      <div class="t3-guided-card-text">Rest for 6:00 then serve.</div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <!-- Action Buttons Area (Figma "button" component: Profile Display 26/26 600, centered) -->
@@ -2011,6 +2198,13 @@
                   <img src="./assets/task3c/pancakes/guided_check.svg" alt="" class="t3-guided-btn-icon is-check-icon">
                   <span>Flipped</span>
                 </button>
+                <button type="button" class="t3-guided-action-btn is-primary" id="t3SteakBtnMoved" hidden>
+                  <span>Moved</span>
+                </button>
+                <button type="button" class="t3-guided-action-btn is-disabled has-icon is-step-cooking" id="t3SteakBtnResting" hidden>
+                  <img src="./assets/task3c/pancakes/guided_timer_dark.svg" alt="" class="t3-guided-btn-icon is-timer-icon">
+                  <span>Resting...</span>
+                </button>
                 <div class="t3-guided-step4-btns" id="t3GuidedStep4Btns" hidden>
                   <button type="button" class="t3-guided-action-btn is-primary has-icon is-step4-done" id="t3GuidedBtnDone4">
                     <img src="./assets/task3c/pancakes/guided_check.svg" alt="" class="t3-guided-btn-icon is-check-icon">
@@ -2029,11 +2223,11 @@
                   <div class="t3-guided-modal-heading is-center">Enjoy!</div>
                   <!-- Pancake Recap (Figma 3557:45034): recipe time + real extra time (orange), TOTAL -->
                   <div class="t3-guided-recap">
-                    <div class="t3-guided-recap-title">Pancake Recap</div>
+                    <div class="t3-guided-recap-title" id="t3RecapTitle">Pancake Recap</div>
                     <div class="t3-guided-recap-rows">
                       <div class="t3-guided-recap-sides">
-                        <div class="t3-guided-recap-row"><span>First Side</span><span class="t3-recap-time"><span id="t3RecapFirst">3:00</span><span class="t3-recap-extra" id="t3RecapFirstExtra">+ 0s</span></span></div>
-                        <div class="t3-guided-recap-row"><span>Second Side</span><span class="t3-recap-time"><span id="t3RecapSecond">1:00</span><span class="t3-recap-extra" id="t3RecapSecondExtra">+ 0s</span></span></div>
+                        <div class="t3-guided-recap-row"><span id="t3RecapFirstLabel">First Side</span><span class="t3-recap-time"><span id="t3RecapFirst">3:00</span><span class="t3-recap-extra" id="t3RecapFirstExtra">+ 0s</span></span></div>
+                        <div class="t3-guided-recap-row"><span id="t3RecapSecondLabel">Second Side</span><span class="t3-recap-time"><span id="t3RecapSecond">1:00</span><span class="t3-recap-extra" id="t3RecapSecondExtra">+ 0s</span></span></div>
                       </div>
                       <div class="t3-guided-recap-line"></div>
                       <div class="t3-guided-recap-row is-total"><span>TOTAL</span><span class="t3-recap-total" id="t3RecapTotal">4:00</span></div>
@@ -2113,7 +2307,13 @@
               <div class="t3-food-burner-status-fl-text" id="t3FoodBurnerStatusFLText">
                 <span class="t3-food-burner-fl-type" id="t3FoodBurnerStatusFLType">Steak</span>
                 <span class="t3-food-burner-fl-doneness" id="t3FoodBurnerStatusFLDoneness">Med Rare</span>
+                <span class="t3-food-burner-fl-sub" id="t3FoodBurnerStatusFLSub">Preheat to 435°F</span>
               </div>
+              <!-- Steak "Start Steps" pill (Figma 3584:24326): opens step-by-step guided cooking -->
+              <button type="button" class="t3-pancakes-guided-start-btn t3-steak-start-steps-btn" id="t3SteakStartStepsBtn" aria-label="Start Steak Guided Cooking">
+                <img src="./assets/task3c/pancakes/guided_start_play_v2.svg" alt="" aria-hidden="true">
+                <span>Start Steps</span>
+              </button>
               <!-- Front Left Steak Burner Hotspot -->
               <button type="button" class="t3-front-left-burner-hotspot" id="t3HotspotFrontLeftBurner" aria-label="Front Left Steak Burner"></button>
               <!-- Rear Left Temperature Burner Hotspot -->
@@ -2276,6 +2476,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261207-120138"></script>
+  <script src="./app.js?v=20261207-140516"></script>
 </body>
 </html>

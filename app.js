@@ -680,7 +680,7 @@
         { el: els.t3ScreenFoodComplete, name: "3C-foodComplete" },
         { el: els.t3ScreenFoodBurnerStatus, name: "3C-foodBurnerStatus" },
         { el: els.t3ScreenSelectCookware, name: "3B-selectCookware" },
-        { el: els.t3ScreenGuidedCooking, name: "3C-guidedCooking" },
+        { el: els.t3ScreenGuidedCooking, getName: () => (t3GuidedRecipe === "steak") ? "3C-steakGuided" : "3C-guidedCooking" },
         {
           el: els.t3ScreenPancakesPreheat,
           getName: () => (els.t3PancakesBurnerTile && els.t3PancakesBurnerTile.classList.contains("is-reached")) ? "3C-pancakesPreheatDone" : "3C-pancakesPreheat"
@@ -730,7 +730,7 @@
           pancakesIngredients: "3C-pancakesIngredients",
           pancakesCookware: "3C-pancakesCookware",
           pancakesPreheat: "3C-pancakesPreheat",
-          guidedCooking: "3C-guidedCooking",
+          guidedCooking: (t3GuidedRecipe === "steak") ? "3C-steakGuided" : "3C-guidedCooking",
           beefMenu: "3-beefmenu",
           beefType: "3C-beefType",
           beefDoneness: "3C-beefDoneness",
@@ -1973,6 +1973,7 @@
       if (els.t3FoodBurnerStatusFLType) els.t3FoodBurnerStatusFLType.textContent = els.t3BeefValType?.textContent || currentBeefType || "Steak";
       if (els.t3FoodBurnerStatusFLDoneness) els.t3FoodBurnerStatusFLDoneness.textContent = els.t3BeefValDoneness?.textContent || currentBeefDoneness || "Med Rare";
       if (els.t3FoodBurnerStatusFLText) els.t3FoodBurnerStatusFLText.style.display = "flex";
+      if (typeof updateSteakTile === "function") updateSteakTile();
       updateFoodBurnerStatusDisplay();
     }
 
@@ -2387,7 +2388,8 @@
     const isKnob1Off = !knobsState[0] || Math.abs(knobsState[0].angle) <= 12;
     const isKnob2Off = !knobsState[1] || Math.abs(knobsState[1].angle) <= 12;
 
-    // 1. Front Left (Knob 1)
+    // 1. Front Left (Knob 1): turning it off ends the steak session (no more Start Steps)
+    if (isKnob1Off && t3SteakActive) resetSteakSession();
     if (els.t3FoodBurnerOffFL) {
       els.t3FoodBurnerOffFL.hidden = !isKnob1Off;
     }
@@ -2567,6 +2569,10 @@
       const activeKnob = activePrcKnobIndex || 1;
       if (index === activeKnob && isOff && !t3PcExplore) {
         if (t3Stage === "guidedCooking") {
+          if (t3GuidedRecipe === "steak" && t3GuidedStep >= 10) {
+            if (!t3SteakBurnerOff) steakBurnerTurnedOff();
+            return;
+          }
           finishGuidedCookingAndTurnOff();
           return;
         }
@@ -3683,18 +3689,124 @@
   window.startT3PancakesPreheat = startT3PancakesPreheat;
 
   // ==========================================================================
+  // STEAK SESSION (Beef > Steak START -> Burners tile "Steak / Med Rare / Preheat to 435°F" + Start Steps)
+  // ==========================================================================
+  const T3_STEAK_PREHEAT_MS = 8000;
+  let t3SteakActive = false;
+  let t3SteakPreheatStart = null;
+  let t3SteakPreheatTimer = null;
+  let t3SteakBurnerOff = false;
+  function isSteakPreheated() {
+    return Boolean(t3SteakPreheatStart) && (Date.now() - t3SteakPreheatStart >= T3_STEAK_PREHEAT_MS);
+  }
+  function updateSteakTile() {
+    const scr = els.t3ScreenFoodBurnerStatus;
+    if (!scr) return;
+    scr.classList.toggle("is-steak-steps", t3SteakActive);
+    scr.classList.toggle("is-steak-preheated", t3SteakActive && isSteakPreheated());
+  }
+  function markSteakPreheated() {
+    if (!t3SteakActive) return;
+    if (t3SteakPreheatTimer) { clearTimeout(t3SteakPreheatTimer); t3SteakPreheatTimer = null; }
+    if (!isSteakPreheated()) t3SteakPreheatStart = Date.now() - T3_STEAK_PREHEAT_MS;
+    updateSteakTile();
+  }
+  function startSteakSession() {
+    t3SteakActive = true;
+    t3SteakBurnerOff = false;
+    t3SteakPreheatStart = Date.now();
+    if (t3SteakPreheatTimer) clearTimeout(t3SteakPreheatTimer);
+    t3SteakPreheatTimer = setTimeout(() => {
+      t3SteakPreheatTimer = null;
+      if (!t3SteakActive) return;
+      updateSteakTile();
+      // Preheat reached while on Burners: chime + "Preheat complete." toast (Figma 3584:24383).
+      // In the guided screen the preheat card moves on to step 1 by itself instead.
+      if (t3Stage === "foodBurnerStatus") {
+        playSound("toggleOn");
+        if (els.t3ToastPreheatComplete) {
+          els.t3ToastPreheatComplete.classList.remove("is-dismissing");
+          els.t3ToastPreheatComplete.classList.add("is-visible");
+        }
+      }
+    }, T3_STEAK_PREHEAT_MS);
+    updateSteakTile();
+  }
+  function resetSteakSession() {
+    t3SteakActive = false;
+    t3SteakBurnerOff = false;
+    t3SteakPreheatStart = null;
+    if (t3SteakPreheatTimer) { clearTimeout(t3SteakPreheatTimer); t3SteakPreheatTimer = null; }
+    updateSteakTile();
+  }
+
+  // ==========================================================================
   // PANCAKES STEP-BY-STEP GUIDED COOKING (FIGMA 3321:34955 & SECTION 3436:25475)
   // ==========================================================================
   // Steps: 0 Preheat, 1 Clean pan, 2 Butter, 3 Batter + 3 min timer, 4 Flip, 5 Second side + 1 min
   // timer, 6 Remove and serve. Steps 3/5 must run their timer, which auto-advances to 4/6. Steps 4/6
   // wait for Flipped / Done; after 5 s with no action they show a red "Overcooking" count-up with a
   // repeating chime until the user acts.
-  const T3_GUIDED_LAST = 6;
-  const T3_GUIDED_TIMERS = {
-    3: { total: 180, ms: 20000, label: "Start 3 mins timer" },
-    5: { total: 60, ms: 15000, label: "Start 1 min timer", auto: true }
+  // Steak (Figma section 3584:24099): 0 Preheat 435°F, 1 Clean pan, 2 Oil, 3 Sear 2:00 (Start timer),
+  // 4 Flip (overcook), 5 Second side 2:00 (auto), 6 Flip (overcook) -> temperature drops to 375°F ->
+  // Next, 7 Cook 4:15 (auto), 8 Flip (overcook), 9 Garlic + thyme, baste 4:15 (auto), 10 Move to plate
+  // + turn burner off (Moved / knob OFF, overcook), 11 Rest 6:00 (auto, Resting...) -> Enjoy! recap.
+  // Timers run at prototype speed (ms) like the pancakes.
+  const T3_GUIDED_RECIPES = {
+    pancakes: {
+      last: 6,
+      timers: {
+        3: { total: 180, ms: 20000, label: "Start 3 mins timer" },
+        5: { total: 60, ms: 15000, label: "Start 1 min timer", auto: true }
+      },
+      overcook: [4, 6],
+      next: [1, 2],
+      flipped: { 4: 5 },
+      bg: "./assets/task3c/pancakes/guided_clean_bg_v2.png"
+    },
+    steak: {
+      last: 11,
+      timers: {
+        3: { total: 120, ms: 12000, label: "Start 2 mins timer" },
+        5: { total: 120, ms: 12000, label: "Start 2 mins timer", auto: true },
+        7: { total: 255, ms: 18000, label: "Start 4:15 timer", auto: true },
+        9: { total: 255, ms: 18000, label: "Start 4:15 timer", auto: true },
+        11: { total: 360, ms: 15000, label: "Start 6 mins timer", auto: true, rest: true }
+      },
+      overcook: [4, 6, 8, 10],
+      next: [1, 2],
+      flipped: { 4: 5, 6: "adjust", 8: 9 },
+      adjustMs: 4000,
+      bg: "./assets/task3c/steak/steak_guided_bg.png"
+    }
   };
-  const T3_OVERCOOK_STEPS = [4, 6];
+  // var: read by updateScreenBadge, which can run before this line
+  var t3GuidedRecipe = "pancakes";
+  function guidedCfg() { return T3_GUIDED_RECIPES[t3GuidedRecipe] || T3_GUIDED_RECIPES.pancakes; }
+  function guidedTrack() {
+    return t3GuidedRecipe === "steak" ? document.getElementById("t3SteakTrack") : els.t3GuidedTrack;
+  }
+  function setGuidedRecipe(name) {
+    t3GuidedRecipe = T3_GUIDED_RECIPES[name] ? name : "pancakes";
+    if (els.t3ScreenGuidedCooking) els.t3ScreenGuidedCooking.classList.toggle("is-steak", t3GuidedRecipe === "steak");
+    const bg = document.getElementById("t3GuidedBgImg");
+    const src = guidedCfg().bg;
+    if (bg && !bg.getAttribute("src").startsWith(src)) bg.setAttribute("src", src);
+  }
+  function guidedTimerEls(step) {
+    const card = getGuidedCard(step);
+    const box = card && card.querySelector(".t3-guided-card-timer:not(.t3-steak-temp-adjust)");
+    return {
+      box,
+      val: box && box.querySelector(".t3-guided-timer-val"),
+      fill: box && box.querySelector(".t3-guided-bar-fill")
+    };
+  }
+  function guidedOvercookEls(step) {
+    const card = getGuidedCard(step);
+    const box = card && card.querySelector(".t3-guided-overcook");
+    return { box, val: box && box.querySelector(".t3-guided-overcook-val") };
+  }
   const T3_OVERCOOK_DELAY_MS = 5000;
   const T3_OVERCOOK_CHIME_MS = 2200;
   let t3GuidedStep = 1;
@@ -3718,7 +3830,8 @@
   }
 
   function getGuidedCard(step) {
-    return step === 0 ? els.t3GuidedCardPreheat : document.getElementById(`t3GuidedCard${step}`);
+    const track = guidedTrack();
+    return track ? track.querySelector(`.t3-guided-card[data-step="${step}"]`) : null;
   }
 
   let isMouseDragging = false;
@@ -3785,13 +3898,14 @@
   // Cards can be swiped/tapped BACK to an earlier step (that step restarts), never forward:
   // moving forward is done with the step's own button (Next / timer / Flipped).
   function canGuidedGoBack() {
-    return t3GuidedStep >= 2 && t3GuidedPhase !== "running";
+    return t3GuidedStep >= 2 && t3GuidedPhase !== "running" && t3GuidedPhase !== "adjusting";
   }
 
   function goBackToGuidedStep(target) {
     if (!canGuidedGoBack() || target < 1 || target >= t3GuidedStep) return false;
     clearT3GuidedTimers();
-    if (T3_GUIDED_TIMERS[target] && T3_GUIDED_TIMERS[target].auto) {
+    const timers = guidedCfg().timers;
+    if (timers[target] && timers[target].auto) {
       startGuidedTimer(target, true);
     } else {
       setGuidedStep(target, "idle", true);
@@ -3905,12 +4019,18 @@
   function setGuidedStep(step, phase = "idle", shouldScroll = true) {
     if (phase === true) phase = "running";
     if (phase === false || phase == null) phase = "idle";
-    step = Math.max(0, Math.min(T3_GUIDED_LAST, step));
+    const cfg = guidedCfg();
+    const isSteak = (t3GuidedRecipe === "steak");
+    step = Math.max(0, Math.min(cfg.last, step));
     t3GuidedStep = step;
     t3GuidedPhase = phase;
-    if (els.t3GuidedTrack) els.t3GuidedTrack.setAttribute("data-step", String(step));
+    const track = guidedTrack();
+    if (track) {
+      track.setAttribute("data-step", String(step));
+      track.setAttribute("data-phase", phase);
+    }
 
-    for (let s = 0; s <= T3_GUIDED_LAST; s++) {
+    for (let s = 0; s <= cfg.last; s++) {
       const card = getGuidedCard(s);
       if (!card) continue;
       card.classList.toggle("is-active", s === step);
@@ -3922,41 +4042,62 @@
 
     if (shouldScroll) scrollGuidedCardIntoView(step, true);
 
-    // Countdown displays (steps 3 and 5)
-    Object.keys(T3_GUIDED_TIMERS).forEach((k) => {
+    // Countdown displays
+    Object.keys(cfg.timers).forEach((k) => {
       const n = Number(k);
-      const box = document.getElementById(`t3GuidedTimer${n}`);
-      const val = document.getElementById(`t3GuidedTimerVal${n}`);
-      const fill = document.getElementById(`t3GuidedTimerFill${n}`);
+      const { box, val, fill } = guidedTimerEls(n);
       const running = (step === n && phase === "running");
       if (box) box.hidden = !running;
       if (!running) {
-        if (val) val.textContent = formatGuidedClock(T3_GUIDED_TIMERS[n].total);
+        if (val) val.textContent = formatGuidedClock(cfg.timers[n].total);
         if (fill) fill.style.width = "0%";
       }
     });
 
-    // Overcooking count-up (steps 4 and 6)
-    T3_OVERCOOK_STEPS.forEach((n) => {
-      const box = document.getElementById(`t3GuidedOvercook${n}`);
-      const val = document.getElementById(`t3GuidedOvercookVal${n}`);
+    // Overcooking count-up
+    cfg.overcook.forEach((n) => {
+      const { box, val } = guidedOvercookEls(n);
       const on = (step === n && phase === "overcook");
       if (box) box.hidden = !on;
       if (!on && val) val.textContent = "0:00";
     });
 
-    const timerStep = Boolean(T3_GUIDED_TIMERS[step]);
+    // Steak step 6: temperature lowered to 375°F for the baste steps
+    const adjustBox = isSteak && getGuidedCard(6) && getGuidedCard(6).querySelector(".t3-steak-temp-adjust");
+    const adjustOn = isSteak && step === 6 && (phase === "adjusting" || phase === "reached");
+    if (adjustBox) {
+      adjustBox.hidden = !adjustOn;
+      const fill = adjustBox.querySelector(".t3-guided-bar-fill");
+      if (fill) fill.style.width = (adjustOn && phase === "reached") ? "100%" : "0%";
+    }
+
+    const timerCfg = cfg.timers[step];
+    const timerStep = Boolean(timerCfg);
+    const isRest = Boolean(timerCfg && timerCfg.rest);
+    const isFlipStep = Object.prototype.hasOwnProperty.call(cfg.flipped, step) &&
+      phase !== "adjusting" && phase !== "reached";
+    const showNext = cfg.next.includes(step) || (isSteak && step === 6 && phase === "reached");
     if (els.t3GuidedBtnPreheating) els.t3GuidedBtnPreheating.hidden = (step !== 0);
-    if (els.t3GuidedBtnNext) els.t3GuidedBtnNext.hidden = !(step === 1 || step === 2);
+    if (els.t3GuidedBtnNext) els.t3GuidedBtnNext.hidden = !showNext;
     if (els.t3GuidedBtnStartTimer) {
       els.t3GuidedBtnStartTimer.hidden = !(timerStep && phase !== "running");
       if (timerStep && els.t3GuidedBtnStartTimerText) {
-        els.t3GuidedBtnStartTimerText.textContent = T3_GUIDED_TIMERS[step].label;
+        els.t3GuidedBtnStartTimerText.textContent = timerCfg.label;
       }
     }
-    if (els.t3GuidedBtnCooking) els.t3GuidedBtnCooking.hidden = !(timerStep && phase === "running");
-    if (els.t3GuidedBtnFlipped) els.t3GuidedBtnFlipped.hidden = (step !== 4);
-    if (els.t3GuidedStep4Btns) els.t3GuidedStep4Btns.hidden = (step !== T3_GUIDED_LAST);
+    if (els.t3GuidedBtnCooking) {
+      els.t3GuidedBtnCooking.hidden = !((timerStep && !isRest && phase === "running") || (adjustOn && phase === "adjusting"));
+    }
+    const restingBtn = document.getElementById("t3SteakBtnResting");
+    if (restingBtn) restingBtn.hidden = !(isRest && phase === "running");
+    if (els.t3GuidedBtnFlipped) {
+      els.t3GuidedBtnFlipped.hidden = !isFlipStep;
+      // Steak steps 6 and 8: plain "Flipped" (Figma 3590:29477, 3589:28187)
+      els.t3GuidedBtnFlipped.classList.toggle("no-icon", isSteak && step !== 4);
+    }
+    const movedBtn = document.getElementById("t3SteakBtnMoved");
+    if (movedBtn) movedBtn.hidden = !(isSteak && step === 10);
+    if (els.t3GuidedStep4Btns) els.t3GuidedStep4Btns.hidden = isSteak || (step !== cfg.last);
 
     if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = true;
     if (els.t3GuidedNextModal) els.t3GuidedNextModal.hidden = true;
@@ -3973,15 +4114,33 @@
     }
   }
   function fillGuidedRecap() {
-    const w4 = Math.round(t3Recap.wait[4] || 0);
-    const w6 = Math.round(t3Recap.wait[6] || 0);
+    const cfg = guidedCfg();
+    const w = (n) => Math.round(t3Recap.wait[n] || 0);
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     const extra = (sec) => sec < 60 ? `+ ${sec}s` : `+ ${formatGuidedClock(sec)}`;
-    set("t3RecapFirst", formatGuidedClock(T3_GUIDED_TIMERS[3].total));
-    set("t3RecapFirstExtra", extra(w4));
-    set("t3RecapSecond", formatGuidedClock(T3_GUIDED_TIMERS[5].total));
-    set("t3RecapSecondExtra", extra(w6));
-    set("t3RecapTotal", formatGuidedClock(T3_GUIDED_TIMERS[3].total + T3_GUIDED_TIMERS[5].total + w4 + w6));
+    let rows;
+    if (t3GuidedRecipe === "steak") {
+      // Sear = both 2:00 sides (+ time to tap Flipped at 4 and 6); Baste = both 4:15 sides
+      // (+ time to tap Flipped at 8 and Moved at 10). Resting is not cooking time.
+      rows = [
+        { label: "Sear", base: cfg.timers[3].total + cfg.timers[5].total, extra: w(4) + w(6) },
+        { label: "Baste", base: cfg.timers[7].total + cfg.timers[9].total, extra: w(8) + w(10) }
+      ];
+      set("t3RecapTitle", "Steak Recap");
+    } else {
+      rows = [
+        { label: "First Side", base: cfg.timers[3].total, extra: w(4) },
+        { label: "Second Side", base: cfg.timers[5].total, extra: w(6) }
+      ];
+      set("t3RecapTitle", "Pancake Recap");
+    }
+    set("t3RecapFirstLabel", rows[0].label);
+    set("t3RecapFirst", formatGuidedClock(rows[0].base));
+    set("t3RecapFirstExtra", extra(rows[0].extra));
+    set("t3RecapSecondLabel", rows[1].label);
+    set("t3RecapSecond", formatGuidedClock(rows[1].base));
+    set("t3RecapSecondExtra", extra(rows[1].extra));
+    set("t3RecapTotal", formatGuidedClock(rows.reduce((sum, r) => sum + r.base + r.extra, 0)));
   }
 
   // Steps 4 / 6: wait for the user; after 5 s start the red overcooking count-up + repeating chime
@@ -3994,7 +4153,7 @@
       t3OvercookDelay = null;
       if (t3Stage !== "guidedCooking" || t3GuidedStep !== step) return;
       setGuidedStep(step, "overcook", false);
-      const val = document.getElementById(`t3GuidedOvercookVal${step}`);
+      const { val } = guidedOvercookEls(step);
       const startedAt = Date.now();
       const tick = () => {
         if (val) val.textContent = formatGuidedClock((Date.now() - startedAt) / 1000);
@@ -4006,8 +4165,9 @@
     }, T3_OVERCOOK_DELAY_MS);
   }
 
-  function startGuidedCooking(initialStep = 1) {
+  function startGuidedCooking(initialStep = 1, recipe = "pancakes") {
     clearT3GuidedTimers();
+    setGuidedRecipe(recipe);
     if (t3PancakesPreheatInterval) {
       clearInterval(t3PancakesPreheatInterval);
       t3PancakesPreheatInterval = null;
@@ -4020,6 +4180,11 @@
 
   function finishGuidedPreheat() {
     clearT3GuidedTimers();
+    if (t3GuidedRecipe === "steak") {
+      markSteakPreheated();
+      setGuidedStep(1, "idle");
+      return;
+    }
     if (els.t3PancakesBurnerTile) els.t3PancakesBurnerTile.classList.add("is-reached");
     if (els.t3PancakesPreheatTemp) els.t3PancakesPreheatTemp.textContent = "400°F";
     setGuidedStep(1, "idle");
@@ -4029,11 +4194,14 @@
     clearT3GuidedTimers();
     setGuidedStep(0, "running");
     playSound("toggleOn");
-    const durationMs = 3500;
-    const startTime = Date.now();
+    const isSteak = (t3GuidedRecipe === "steak");
+    // Steak: the pan has been heating since START, so the bar continues from where that preheat is
+    const durationMs = isSteak ? T3_STEAK_PREHEAT_MS : 3500;
+    const startTime = isSteak && t3SteakPreheatStart ? t3SteakPreheatStart : Date.now();
+    const fillEl = isSteak ? document.getElementById("t3SteakPreheatFill") : els.t3GuidedPreheatFill;
     t3GuidedInterval = setInterval(() => {
       const progress = Math.min(1.0, (Date.now() - startTime) / durationMs);
-      if (els.t3GuidedPreheatFill) els.t3GuidedPreheatFill.style.width = `${(progress * 100).toFixed(1)}%`;
+      if (fillEl) fillEl.style.width = `${(progress * 100).toFixed(1)}%`;
       if (progress >= 1.0) {
         playSound("toggleOn");
         finishGuidedPreheat();
@@ -4043,13 +4211,12 @@
 
   // Steps 3 / 5: count down (prototype speed), then chime and move on to the next step by itself
   function startGuidedTimer(step, scroll = false) {
-    const cfg = T3_GUIDED_TIMERS[step];
+    const cfg = guidedCfg().timers[step];
     if (!cfg) return;
     clearT3GuidedTimers();
     setGuidedStep(step, "running", scroll);
     playSound("touch");
-    const val = document.getElementById(`t3GuidedTimerVal${step}`);
-    const fill = document.getElementById(`t3GuidedTimerFill${step}`);
+    const { val, fill } = guidedTimerEls(step);
     const startTime = Date.now();
     t3GuidedInterval = setInterval(() => {
       const progress = Math.min(1.0, (Date.now() - startTime) / cfg.ms);
@@ -4058,13 +4225,65 @@
       if (progress >= 1.0) {
         clearT3GuidedTimers();
         playTimerNotificationSound();
+        if (cfg.rest) {
+          // Steak resting done: "Enjoy!" with the Steak Recap
+          setGuidedStep(step, "idle", false);
+          fillGuidedRecap();
+          if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = false;
+          return;
+        }
         armGuidedOvercook(step + 1);
       }
     }, 50);
   }
 
+  // Steak step 6: after Flipped the burner drops from 435°F to 375°F for the baste steps
+  // (Figma 3584:27733 "Temperature is adjusted..." -> 3590:29803 "Temperature reached" + Next)
+  function startSteakTempAdjust() {
+    clearT3GuidedTimers();
+    setGuidedStep(6, "adjusting", false);
+    t3GuidedPhase = "adjusting";
+    playSound("touch");
+    const card = getGuidedCard(6);
+    const fill = card && card.querySelector(".t3-steak-temp-adjust .t3-guided-bar-fill");
+    const ms = guidedCfg().adjustMs || 4000;
+    const startTime = Date.now();
+    t3GuidedInterval = setInterval(() => {
+      const progress = Math.min(1.0, (Date.now() - startTime) / ms);
+      if (fill) fill.style.width = `${(progress * 100).toFixed(1)}%`;
+      if (progress >= 1.0) {
+        clearT3GuidedTimers();
+        playSound("toggleOn");
+        setGuidedStep(6, "reached", false);
+      }
+    }, 50);
+  }
+
+  // Steak steps 10/11: turning the burner off is part of the recipe ("Turn off the burner."), so the
+  // knob going OFF counts as "Moved" on step 10 and the guide keeps running (rest timer).
+  function steakBurnerTurnedOff() {
+    const k = activePrcKnobIndex || 1;
+    currentT3BurnerLevels[k] = "off";
+    resetT3BurnerToOff(k);
+    state.task3IsRunning = false;
+    t3SteakBurnerOff = true;
+    updateCooktopActiveState();
+    updateNavbarState();
+    playSound("toggleOff");
+    if (t3GuidedStep === 10) {
+      endGuidedWait(10);
+      clearT3GuidedTimers();
+      startGuidedTimer(11, true);
+    }
+  }
+
   function exitGuidedCooking() {
     clearT3GuidedTimers();
+    if (t3GuidedRecipe === "steak") {
+      showT3Screen("foodBurnerStatus");
+      playSound("touch");
+      return;
+    }
     showT3Screen("pancakesPreheat");
     playSound("touch");
     if (els.t3PancakesBurnerTile) {
@@ -4080,6 +4299,7 @@
     if (isFinishingGuided) return;
     isFinishingGuided = true;
     try {
+      if (t3GuidedRecipe === "steak") resetSteakSession();
       clearT3GuidedTimers();
       clearT3Timers();
       if (els.t3GuidedDoneModal) {
@@ -4131,6 +4351,7 @@
   }
 
   window.startGuidedCooking = startGuidedCooking;
+  window.startSteakGuided = (step = 1) => startGuidedCooking(step, "steak");
   window.setGuidedStep = setGuidedStep;
   window.exitGuidedCooking = exitGuidedCooking;
   window.finishGuidedCookingAndTurnOff = finishGuidedCookingAndTurnOff;
@@ -4679,6 +4900,7 @@
     const wasExplore = t3PcExplore;
     setT3PcExplore(false);
     if (wasExplore) turnOffBurner = false; // exploring had no burner: leave every knob as it is
+    if (turnOffBurner && typeof resetSteakSession === "function") resetSteakSession();
     clearT3Timers();
     dismissPrcTimerAndToast();
     ensureNavbarVisible();
@@ -6098,7 +6320,10 @@
     if (els.t3ToastCompleteOk) {
       const handleOk = (e) => {
         if (e) e.stopPropagation();
-        if (t3Stage === "foodComplete") {
+        if (t3Stage === "foodBurnerStatus") {
+          els.t3ToastPreheatComplete.classList.remove("is-visible");
+          playSound("touch");
+        } else if (t3Stage === "foodComplete") {
           finishT3FoodPreheatToBurnerStatus();
         } else if (t3Stage === "techniqueComplete") {
           finishT3TechniqueToBurnerStatus();
@@ -6112,7 +6337,10 @@
     if (els.t3ToastCompleteClose) {
       const handleClose = (e) => {
         if (e) e.stopPropagation();
-        if (t3Stage === "foodComplete") {
+        if (t3Stage === "foodBurnerStatus") {
+          els.t3ToastPreheatComplete.classList.remove("is-visible");
+          playSound("touch");
+        } else if (t3Stage === "foodComplete") {
           finishT3FoodPreheatToBurnerStatus();
         } else if (t3Stage === "techniqueComplete") {
           finishT3TechniqueToBurnerStatus();
@@ -6778,6 +7006,10 @@
       els.t3BtnStartBeef.addEventListener("click", () => {
         playSound("toggleOn");
         state.task3Mode = "food";
+        // Steak gets the step-by-step guide (Figma 3584:24099); other beef types keep the plain tile
+        const beefType = (els.t3BeefValType && els.t3BeefValType.textContent.trim()) || "Steak";
+        if (beefType === "Steak") startSteakSession();
+        else resetSteakSession();
         showT3Screen("foodBurnerStatus");
       });
     }
@@ -7739,8 +7971,14 @@
       els.t3GuidedBtnNext.addEventListener("click", (e) => {
         e.stopPropagation();
         playSound("touch");
+        if (t3GuidedRecipe === "steak" && t3GuidedStep === 6) {
+          // Temperature reached -> step 7 "Cook for 4:15." starts its timer by itself
+          clearT3GuidedTimers();
+          startGuidedTimer(7, true);
+          return;
+        }
         clearT3GuidedTimers();
-        setGuidedStep(Math.min(T3_GUIDED_LAST, t3GuidedStep + 1), "idle");
+        setGuidedStep(Math.min(guidedCfg().last, t3GuidedStep + 1), "idle");
       });
     }
 
@@ -7756,11 +7994,47 @@
     if (els.t3GuidedBtnFlipped) {
       els.t3GuidedBtnFlipped.addEventListener("click", (e) => {
         e.stopPropagation();
-        endGuidedWait(4);
+        const from = t3GuidedStep;
+        const to = guidedCfg().flipped[from];
+        if (to === undefined) return;
+        endGuidedWait(from);
         clearT3GuidedTimers();
-        // Step 5 needs no "Start 1 min timer" tap: the countdown starts by itself (Cooking...)
-        startGuidedTimer(5, true);
+        if (to === "adjust") {
+          startSteakTempAdjust();
+          return;
+        }
+        // The next step needs no "Start timer" tap: the countdown starts by itself (Cooking...)
+        startGuidedTimer(to, true);
       });
+    }
+
+    // Steak step 10: Moved -> step 11 rest timer (Resting...)
+    const steakMovedBtn = document.getElementById("t3SteakBtnMoved");
+    if (steakMovedBtn) {
+      steakMovedBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (t3GuidedRecipe !== "steak" || t3GuidedStep !== 10) return;
+        endGuidedWait(10);
+        clearT3GuidedTimers();
+        startGuidedTimer(11, true);
+      });
+    }
+
+    // Steak "Start Steps" pill on the Burners screen (Figma 3584:24326)
+    const steakStartSteps = document.getElementById("t3SteakStartStepsBtn");
+    if (steakStartSteps) {
+      let lastSteakTrigger = 0;
+      const openSteakSteps = (e) => {
+        const now = Date.now();
+        if (now - lastSteakTrigger < 350) return;
+        lastSteakTrigger = now;
+        if (e) { e.stopPropagation(); e.preventDefault(); }
+        if (els.t3ToastPreheatComplete) els.t3ToastPreheatComplete.classList.remove("is-visible");
+        playSound("toggleOn");
+        startGuidedCooking(isSteakPreheated() ? 1 : 0, "steak");
+      };
+      steakStartSteps.addEventListener("click", openSteakSteps);
+      steakStartSteps.addEventListener("touchend", openSteakSteps);
     }
 
     // Step 6: Done -> stops the alert, shows "Enjoy!" (Figma 3451:25661)
@@ -7770,7 +8044,7 @@
         playSound("touch");
         endGuidedWait(6);
         clearT3GuidedTimers();
-        setGuidedStep(T3_GUIDED_LAST, "idle", false);
+        setGuidedStep(guidedCfg().last, "idle", false);
         fillGuidedRecap();
         if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = false;
       });
@@ -7790,6 +8064,12 @@
     if (els.t3GuidedDoneModalBtn) {
       els.t3GuidedDoneModalBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (t3GuidedRecipe === "steak") {
+          // Steak is done and resting is over: the burner turns off and the cooktop returns to Burners
+          playSound("touch");
+          finishGuidedCookingAndTurnOff();
+          return;
+        }
         playSound("touch");
         clearT3GuidedTimers();
         if (els.t3GuidedDoneModal) {
@@ -8189,6 +8469,14 @@
           } else if (stage === "guidedCooking") {
             state.task3Mode = "food";
             startGuidedCooking(1);
+          } else if (stage === "steakGuided") {
+            state.task3Mode = "food";
+            setKnobAngle(1, -56, false, false);
+            activePrcKnobIndex = 1;
+            currentT3BurnerLevels[1] = "prc";
+            startSteakSession();
+            markSteakPreheated();
+            startGuidedCooking(1, "steak");
           } else {
             showT3Screen(stage);
           }

@@ -8244,3 +8244,53 @@ body.is-pc-explore .t3-explore-bar-cover {
   background-repeat: no-repeat;
   pointer-events: none;
 }
+
+/* ==========================================================================
+   STEAK STEP-BY-STEP GUIDED COOKING (Figma section 3584:24099)
+   Same guided screen as Pancakes; #t3ScreenGuidedCooking.is-steak swaps the card track.
+   ========================================================================== */
+#t3ScreenGuidedCooking .t3-steak-track { display: none; }
+#t3ScreenGuidedCooking.is-steak .t3-steak-track { display: flex; }
+#t3ScreenGuidedCooking.is-steak #t3GuidedTrack { display: none; }
+/* Two-digit step numbers (10, 11) in collapsed cards */
+.t3-steak-track .t3-guided-card:not(.is-active) .t3-guided-card-num { left: 50%; transform: translateX(-50%); letter-spacing: -1px; }
+/* Step 6: one card, three texts (Flip / adjusting to 375°F / reached) */
+.t3-steak-track .t3-guided-card-text > span { display: none; }
+.t3-steak-track .t3-guided-card[data-step="6"] .t3-steak-text-flip { display: inline; }
+.t3-steak-track[data-phase="adjusting"] .t3-guided-card[data-step="6"] .t3-steak-text-flip,
+.t3-steak-track[data-phase="reached"] .t3-guided-card[data-step="6"] .t3-steak-text-flip { display: none; }
+.t3-steak-track[data-phase="adjusting"] .t3-guided-card[data-step="6"] .t3-steak-text-adjust { display: inline; }
+.t3-steak-track[data-phase="reached"] .t3-guided-card[data-step="6"] .t3-steak-text-reached { display: inline; }
+.t3-steak-thermo-icon { width: 24px; height: 23px; }
+/* Flipped on steps 6 and 8 has no check icon (Figma 3590:29477, 3589:28187) */
+#t3GuidedBtnFlipped.no-icon .is-check-icon { display: none; }
+
+/* Steak tile on Burners (Figma 3584:24326): Steak / Med Rare / Preheat to 435°F + Start Steps */
+#t3FoodBurnerStatusFLSub { display: none; }
+.t3-steak-start-steps-btn { display: none; }
+#t3ScreenFoodBurnerStatus.is-steak-steps .t3-food-burner-status-fl-text {
+  top: 237px;
+  height: auto;
+  justify-content: flex-start;
+}
+#t3ScreenFoodBurnerStatus.is-steak-steps #t3FoodBurnerStatusFLSub {
+  display: block;
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: 0.44px;
+  color: #ffffff;
+  text-align: right;
+  white-space: nowrap;
+}
+#t3ScreenFoodBurnerStatus.is-steak-steps.is-steak-preheated .t3-food-burner-status-fl-text { top: 251px; }
+#t3ScreenFoodBurnerStatus.is-steak-steps.is-steak-preheated #t3FoodBurnerStatusFLSub { display: none; }
+#t3ScreenFoodBurnerStatus.is-steak-steps .t3-steak-start-steps-btn {
+  display: flex;
+  left: 49px;
+  top: 330px;
+  z-index: 25;
+}
+#t3ScreenFoodBurnerStatus.is-steak-steps.is-steak-preheated .t3-steak-start-steps-btn { top: 316px; }
+#t3FoodBurnerOffFL:not([hidden]) ~ .t3-steak-start-steps-btn { display: none !important; }
