@@ -2617,6 +2617,8 @@
       rollers.forEach(r => r.classList.add("is-active"));
       const prevLevel = currentT3BurnerLevels[targetIndex];
       if (prevLevel !== "prc") {
+        // Leaving a set power level for PRC: cancel sound now, the set click plays once PRC is set
+        if (typeof prevLevel === "number" && rollers.some(r => r.classList.contains("is-confirmed"))) playSound("cancel");
         // No click sounds while the knob turns: the start sound plays once PRC is set
         cancelT3BurnerArc(targetIndex);
       }
@@ -2684,6 +2686,8 @@
         if (rollers[0].classList.contains("is-confirmed") && t.lastConfirmedLevel === level) {
           // Already confirmed at this exact level, do nothing
         } else {
+          // A set level (or PRC) is being changed: cancel sound right away, the set click plays at the new level
+          if (rollers.some(r => r.classList.contains("is-confirmed"))) playSound("cancel");
           // Un-confirm if level changed so moving number and gray neighbors are visible while rotating
           rollers.forEach(r => r.classList.remove("is-confirmed"));
           // Start/debounce 1s quiet delay before entering active white status
