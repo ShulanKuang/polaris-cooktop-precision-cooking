@@ -124,12 +124,7 @@
     }, delayMs);
   }
 
-  // Screen taps are silent (participants can see them). Sounds only play for alerts
-  // ({ alert: true }: preheat complete; timer end and overcook use playTimerNotificationSound)
-  // and for the physical knobs (inside setKnobAngle, or { knob: true } for the delayed set click).
-  let knobSoundDepth = 0;
-  function playSound(type, opts = {}) {
-    if (!opts.alert && !opts.knob && knobSoundDepth === 0) return;
+  function playSound(type) {
     if (type === "tick") {
       playTickSound();
       return;
@@ -2222,7 +2217,7 @@
         roller.classList.remove("has-arc", "is-arcing");
         roller.classList.add("is-confirmed");
       });
-      playSound("tick", { knob: true });
+      playSound("tick");
 
       if (transitToSpotlight) {
         // Confirmed state hold, then screen scroll switch to Temperature screen
@@ -2273,7 +2268,7 @@
       if (currentT3BurnerLevels[index] !== level) return;
       rollers.forEach(roller => roller.classList.add("is-confirmed"));
       t.lastConfirmedLevel = level;
-      playSound("tick", { knob: true });
+      playSound("tick");
       // Stay permanently at this screen, showing confirmed selected number on white background!
     }, 500);
   }
@@ -3605,7 +3600,7 @@
         if (els.t3PancakesBurnerTile) {
           els.t3PancakesBurnerTile.classList.add("is-reached");
         }
-        playSound("toggleOn", { alert: true });
+        playSound("toggleOn");
       }
     }, 50);
   }
@@ -3964,7 +3959,7 @@
       const progress = Math.min(1.0, (Date.now() - startTime) / durationMs);
       if (els.t3GuidedPreheatFill) els.t3GuidedPreheatFill.style.width = `${(progress * 100).toFixed(1)}%`;
       if (progress >= 1.0) {
-        playSound("toggleOn", { alert: true });
+        playSound("toggleOn");
         finishGuidedPreheat();
       }
     }, 40);
@@ -4397,7 +4392,7 @@
             els.t3BurnerTextTile.classList.add("is-complete");
           }
           // 2. Play completion chime
-          playSound("toggleOn", { alert: true });
+          playSound("toggleOn");
           // 3. Preheat complete toast pops up from bottom and stays for 10s (Figma 3051:42525)
           showT3CompleteToast();
         }, 1000);
@@ -4408,7 +4403,7 @@
   function startT3PreheatCompleted() {
     clearT3Timers();
     showT3Screen("burnerStatus");
-    playSound("toggleOn", { alert: true });
+    playSound("toggleOn");
     const targetTemp = t3BurnerTargetTemps[activePrcKnobIndex || 2] || state.task3TargetTemp || 350;
     if (els.t3TileLiveTemp) {
       els.t3TileLiveTemp.textContent = `${targetTemp}°F`;
@@ -4472,7 +4467,7 @@
   function startT3FoodPreheatCompleted() {
     clearT3Timers();
     showT3Screen("foodComplete");
-    playSound("toggleOn", { alert: true });
+    playSound("toggleOn");
 
     // Pop up preheat complete toast with spring animation!
     if (els.t3ToastPreheatComplete) {
@@ -4553,7 +4548,7 @@
   function startT3TechniquePreheatCompleted() {
     clearT3Timers();
     showT3Screen("techniqueComplete");
-    playSound("toggleOn", { alert: true });
+    playSound("toggleOn");
 
     // Pop up preheat complete toast with spring animation!
     if (els.t3ToastPreheatComplete) {
@@ -5043,12 +5038,7 @@
 
     // TASK 2 & TASK 3 PRECISION COOKING WORKFLOW TRIGGER
     if (updateBurner && (state.currentTask === 3 || state.currentTask === 2)) {
-      knobSoundDepth++;
-      try {
-        updateT3BurnerFromKnob(index, angle, animate);
-      } finally {
-        knobSoundDepth--;
-      }
+      updateT3BurnerFromKnob(index, angle, animate);
       updateCooktopActiveState();
       updateT3PcBurnerIdentity();
     }
