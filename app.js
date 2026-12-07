@@ -1664,6 +1664,14 @@
     if (stage === "start" || stage === "burnerStatus") setT3PcExplore(false);
     // The screen always follows the knobs: no running burner -> plain Burners screen
     if (stage === "burnerStatus" && !getT3StatusBurner()) stage = "start";
+    // A steak still cooking on a left burner keeps its tile: Burners shows the food status screen
+    if ((stage === "start" || stage === "burnerStatus")) {
+      let steakOn = false;
+      try { steakOn = isSteakBurnerRunning(); } catch (e) { steakOn = false; }
+      if (steakOn) {
+        stage = "foodBurnerStatus";
+      }
+    }
     if (state.currentTask === 1) {
       state.currentTask = 3;
       if (state.shutterTimer) {
@@ -1961,6 +1969,8 @@
       if (typeof window.__updateBeefMenuUI === "function") {
         window.__updateBeefMenuUI();
       }
+      // Beef runs on whichever left burner is at PRC
+      if (els.t3BeefValBurner) els.t3BeefValBurner.textContent = (activePrcKnobIndex === 2) ? "Rear Left" : "Front Left";
     }
     if (stage === "foodBurnerStatus") {
       clearT3Timers();
@@ -1973,6 +1983,15 @@
       if (els.t3FoodBurnerStatusFLType) els.t3FoodBurnerStatusFLType.textContent = els.t3BeefValType?.textContent || currentBeefType || "Steak";
       if (els.t3FoodBurnerStatusFLDoneness) els.t3FoodBurnerStatusFLDoneness.textContent = els.t3BeefValDoneness?.textContent || currentBeefDoneness || "Med Rare";
       if (els.t3FoodBurnerStatusFLText) els.t3FoodBurnerStatusFLText.style.display = "flex";
+      const beefTypeTxt = els.t3BeefValType?.textContent || currentBeefType || "Steak";
+      const beefDoneTxt = els.t3BeefValDoneness?.textContent || currentBeefDoneness || "Med Rare";
+      const rlType = document.getElementById("t3FoodBurnerStatusRLType");
+      const rlDone = document.getElementById("t3FoodBurnerStatusRLDoneness");
+      if (rlType) rlType.textContent = t3SteakSessions[2] ? "Steak" : beefTypeTxt;
+      if (rlDone) rlDone.textContent = beefDoneTxt;
+      if (t3SteakSessions[1] && els.t3FoodBurnerStatusFLType) els.t3FoodBurnerStatusFLType.textContent = "Steak";
+      const flTempVal = document.getElementById("t3FoodBurnerStatusFLTempVal");
+      if (flTempVal) flTempVal.textContent = `${t3BurnerTargetTemps[1] || targetTemp}°F`;
       if (typeof updateSteakTile === "function") updateSteakTile();
       updateFoodBurnerStatusDisplay();
     }
@@ -2389,7 +2408,12 @@
     const isKnob2Off = !knobsState[1] || Math.abs(knobsState[1].angle) <= 12;
 
     // 1. Front Left (Knob 1): turning it off ends the steak session (no more Start Steps)
-    if (isKnob1Off && t3SteakActive) resetSteakSession();
+    if (isKnob1Off && t3SteakSessions[1]) resetSteakSession(1);
+    if (isKnob2Off && t3SteakSessions[2]) resetSteakSession(2);
+    // A burner turned off goes back to its default readout
+    if (isKnob1Off && t3FoodBurnerKind[2] === "food") t3FoodBurnerKind[1] = "temp";
+    if (isKnob2Off) t3FoodBurnerKind[2] = "temp";
+    updateSteakTile();
     if (els.t3FoodBurnerOffFL) {
       els.t3FoodBurnerOffFL.hidden = !isKnob1Off;
     }
@@ -2443,7 +2467,11 @@
 
     // On foodBurnerStatus (Figma 2327:15934): Two active burners (Knob 1 Front Left, Knob 2 Rear Left).
     // When turn knob off, screen burner shows off. When all two knobs turn off, activity bar off, back to 3-start.
-    if (isFoodBurnerStatus) {
+    // A left burner that was OFF and is turned on here starts like on Burners (PRC opens Precision
+    // Cooking, so a second steak or temperature can be set on it): skip this screen's handling.
+    const wasLeftBurnerOff = (index === 1 || index === 2) &&
+      (currentT3BurnerLevels[index] === "off" || currentT3BurnerLevels[index] == null) && !isOff;
+    if (isFoodBurnerStatus && !wasLeftBurnerOff) {
       if (index === 1) {
         if (isOff) {
           currentT3BurnerLevels[1] = "off";
@@ -2570,7 +2598,7 @@
       if (index === activeKnob && isOff && !t3PcExplore) {
         if (t3Stage === "guidedCooking") {
           if (t3GuidedRecipe === "steak" && t3GuidedStep >= 10) {
-            if (!t3SteakBurnerOff) steakBurnerTurnedOff();
+            if (!(t3SteakSessions[t3SteakGuideBurner] && t3SteakSessions[t3SteakGuideBurner].burnerOff)) steakBurnerTurnedOff();
             return;
           }
           finishGuidedCookingAndTurnOff();
@@ -2663,7 +2691,7 @@
         cancelT3BurnerArc(targetIndex);
       }
       currentT3BurnerLevels[targetIndex] = "prc";
-      if (t3Stage === "start" || t3Stage === "burnerStatus") {
+      if (t3Stage === "start" || t3Stage === "burnerStatus" || t3Stage === "foodBurnerStatus") {
         activePrcKnobIndex = index;
       } else if (t3PcExplore && (targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5)) {
         // Exploring from the PC card: this knob becomes the Precision Cooking burner and START turns on.
@@ -2677,7 +2705,7 @@
       // Translate strip to center index 11 (temp icon)
       updateRollersStrip(11);
 
-      if ((targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5) && (t3Stage === "start" || t3Stage === "burnerStatus")) {
+      if ((targetIndex === 1 || targetIndex === 2 || targetIndex === 4 || targetIndex === 5) && (t3Stage === "start" || t3Stage === "burnerStatus" || t3Stage === "foodBurnerStatus")) {
         if (els.t3ToastCard) {
           els.t3ToastCard.classList.remove("is-visible", "is-dismissing");
           els.t3ToastCard.setAttribute("hidden", "");
@@ -3222,7 +3250,9 @@
 
     const outgoingScreen = (t3Stage === "burnerStatus" && els.t3ScreenBurnerStatus && !els.t3ScreenBurnerStatus.hidden)
       ? els.t3ScreenBurnerStatus
-      : els.t3ScreenStart;
+      : (t3Stage === "foodBurnerStatus" && els.t3ScreenFoodBurnerStatus && !els.t3ScreenFoodBurnerStatus.hidden)
+        ? els.t3ScreenFoodBurnerStatus
+        : els.t3ScreenStart;
 
     if (els.t3ScreenTemperature && outgoingScreen) {
       t3Stage = "temperature";
@@ -3490,6 +3520,7 @@
 
   function transitionToT3BeefMenu() {
     currentFoodSubflow = "beef";
+    if (els.t3BeefValBurner) els.t3BeefValBurner.textContent = (activePrcKnobIndex === 2) ? "Rear Left" : "Front Left";
     t3Stage = "beefMenu";
     state.task3Mode = "food";
     updateScreenBadge("beefMenu");
@@ -3691,34 +3722,55 @@
   // ==========================================================================
   // STEAK SESSION (Beef > Steak START -> Burners tile "Steak / Med Rare / Preheat to 435°F" + Start Steps)
   // ==========================================================================
+  // A steak can run on the Rear Left (2) or Front Left (1) burner, or on both at once; each burner
+  // has its own preheat. The guide runs for one burner at a time (t3SteakGuideBurner).
   const T3_STEAK_PREHEAT_MS = 8000;
-  let t3SteakActive = false;
-  let t3SteakPreheatStart = null;
-  let t3SteakPreheatTimer = null;
-  let t3SteakBurnerOff = false;
-  function isSteakPreheated() {
-    return Boolean(t3SteakPreheatStart) && (Date.now() - t3SteakPreheatStart >= T3_STEAK_PREHEAT_MS);
+  const T3_STEAK_BURNERS = [1, 2];
+  const t3SteakSessions = {}; // burner index -> { start, timer, burnerOff }
+  // Which left burners show a food (Beef) readout on the Burners screen; the rest show Temperature.
+  // Default keeps the original layout (Front Left food, Rear Left temperature).
+  const t3FoodBurnerKind = { 1: "food", 2: "temp" };
+  let t3SteakGuideBurner = 1;
+  function steakBurnerFor(index) { return index === 2 ? 2 : 1; }
+  // A running steak (knob still on) keeps the Burners view on the screen that shows its tile
+  function isSteakBurnerRunning() {
+    return T3_STEAK_BURNERS.some((n) => t3SteakSessions[n] && isT3KnobOn(n));
+  }
+  function isSteakPreheated(b = t3SteakGuideBurner) {
+    const ses = t3SteakSessions[b];
+    return Boolean(ses) && (Date.now() - ses.start >= T3_STEAK_PREHEAT_MS);
   }
   function updateSteakTile() {
     const scr = els.t3ScreenFoodBurnerStatus;
     if (!scr) return;
-    scr.classList.toggle("is-steak-steps", t3SteakActive);
-    scr.classList.toggle("is-steak-preheated", t3SteakActive && isSteakPreheated());
+    scr.classList.toggle("is-steak-fl", Boolean(t3SteakSessions[1]));
+    scr.classList.toggle("is-steak-fl-preheated", isSteakPreheated(1));
+    scr.classList.toggle("is-steak-rl", Boolean(t3SteakSessions[2]));
+    scr.classList.toggle("is-steak-rl-preheated", isSteakPreheated(2));
+    scr.classList.toggle("is-rl-food", t3FoodBurnerKind[2] === "food");
+    scr.classList.toggle("is-fl-temp", t3FoodBurnerKind[1] === "temp");
+    const icon = (kind) => `./assets/burner-modes/burner-mode-${kind === "food" ? "food" : "temperature"}.png`;
+    const iconRL = document.getElementById("t3FoodStatusIconRL");
+    const iconFL = document.getElementById("t3FoodStatusIconFL");
+    if (iconRL) iconRL.src = icon(t3FoodBurnerKind[2]);
+    if (iconFL) iconFL.src = icon(t3FoodBurnerKind[1]);
   }
-  function markSteakPreheated() {
-    if (!t3SteakActive) return;
-    if (t3SteakPreheatTimer) { clearTimeout(t3SteakPreheatTimer); t3SteakPreheatTimer = null; }
-    if (!isSteakPreheated()) t3SteakPreheatStart = Date.now() - T3_STEAK_PREHEAT_MS;
+  function markSteakPreheated(b = t3SteakGuideBurner) {
+    const ses = t3SteakSessions[b];
+    if (!ses) return;
+    if (ses.timer) { clearTimeout(ses.timer); ses.timer = null; }
+    if (!isSteakPreheated(b)) ses.start = Date.now() - T3_STEAK_PREHEAT_MS;
     updateSteakTile();
   }
-  function startSteakSession() {
-    t3SteakActive = true;
-    t3SteakBurnerOff = false;
-    t3SteakPreheatStart = Date.now();
-    if (t3SteakPreheatTimer) clearTimeout(t3SteakPreheatTimer);
-    t3SteakPreheatTimer = setTimeout(() => {
-      t3SteakPreheatTimer = null;
-      if (!t3SteakActive) return;
+  function startSteakSession(b = 1) {
+    b = steakBurnerFor(b);
+    resetSteakSession(b);
+    const ses = { start: Date.now(), timer: null, burnerOff: false };
+    t3SteakSessions[b] = ses;
+    t3FoodBurnerKind[b] = "food";
+    ses.timer = setTimeout(() => {
+      ses.timer = null;
+      if (t3SteakSessions[b] !== ses) return;
       updateSteakTile();
       // Preheat reached while on Burners: chime + "Preheat complete." toast (Figma 3584:24383).
       // In the guided screen the preheat card moves on to step 1 by itself instead.
@@ -3732,13 +3784,17 @@
     }, T3_STEAK_PREHEAT_MS);
     updateSteakTile();
   }
-  function resetSteakSession() {
-    t3SteakActive = false;
-    t3SteakBurnerOff = false;
-    t3SteakPreheatStart = null;
-    if (t3SteakPreheatTimer) { clearTimeout(t3SteakPreheatTimer); t3SteakPreheatTimer = null; }
+  // No argument: end every steak session (Start Over / cancel)
+  function resetSteakSession(b) {
+    const list = (b === undefined) ? T3_STEAK_BURNERS : [b];
+    list.forEach((n) => {
+      const ses = t3SteakSessions[n];
+      if (ses && ses.timer) clearTimeout(ses.timer);
+      delete t3SteakSessions[n];
+    });
     updateSteakTile();
   }
+  function hasSteakSession() { return T3_STEAK_BURNERS.some((n) => Boolean(t3SteakSessions[n])); }
 
   // ==========================================================================
   // PANCAKES STEP-BY-STEP GUIDED COOKING (FIGMA 3321:34955 & SECTION 3436:25475)
@@ -3790,8 +3846,9 @@
     t3GuidedRecipe = T3_GUIDED_RECIPES[name] ? name : "pancakes";
     if (els.t3ScreenGuidedCooking) els.t3ScreenGuidedCooking.classList.toggle("is-steak", t3GuidedRecipe === "steak");
     const bg = document.getElementById("t3GuidedBgImg");
-    const src = guidedCfg().bg;
-    if (bg && !bg.getAttribute("src").startsWith(src)) bg.setAttribute("src", src);
+    let src = guidedCfg().bg;
+    if (t3GuidedRecipe === "steak" && t3SteakGuideBurner === 2) src = "./assets/task3c/steak/steak_guided_bg_rl.png";
+    if (bg && bg.getAttribute("src") !== src) bg.setAttribute("src", src);
   }
   function guidedTimerEls(step) {
     const card = getGuidedCard(step);
@@ -4197,7 +4254,8 @@
     const isSteak = (t3GuidedRecipe === "steak");
     // Steak: the pan has been heating since START, so the bar continues from where that preheat is
     const durationMs = isSteak ? T3_STEAK_PREHEAT_MS : 3500;
-    const startTime = isSteak && t3SteakPreheatStart ? t3SteakPreheatStart : Date.now();
+    const steakSes = isSteak ? t3SteakSessions[t3SteakGuideBurner] : null;
+    const startTime = steakSes ? steakSes.start : Date.now();
     const fillEl = isSteak ? document.getElementById("t3SteakPreheatFill") : els.t3GuidedPreheatFill;
     t3GuidedInterval = setInterval(() => {
       const progress = Math.min(1.0, (Date.now() - startTime) / durationMs);
@@ -4262,11 +4320,11 @@
   // Steak steps 10/11: turning the burner off is part of the recipe ("Turn off the burner."), so the
   // knob going OFF counts as "Moved" on step 10 and the guide keeps running (rest timer).
   function steakBurnerTurnedOff() {
-    const k = activePrcKnobIndex || 1;
+    const k = t3SteakGuideBurner;
     currentT3BurnerLevels[k] = "off";
     resetT3BurnerToOff(k);
-    state.task3IsRunning = false;
-    t3SteakBurnerOff = true;
+    if (t3SteakSessions[k]) t3SteakSessions[k].burnerOff = true;
+    if (!isT3KnobOn(steakOtherBurner())) state.task3IsRunning = false;
     updateCooktopActiveState();
     updateNavbarState();
     playSound("toggleOff");
@@ -4299,7 +4357,10 @@
     if (isFinishingGuided) return;
     isFinishingGuided = true;
     try {
-      if (t3GuidedRecipe === "steak") resetSteakSession();
+      if (t3GuidedRecipe === "steak") {
+        finishSteakGuide();
+        return;
+      }
       clearT3GuidedTimers();
       clearT3Timers();
       if (els.t3GuidedDoneModal) {
@@ -4350,8 +4411,51 @@
     }
   }
 
+  function steakOtherBurner() { return t3SteakGuideBurner === 2 ? 1 : 2; }
+
+  // Steak "Done": this burner turns off; if the other left burner is still on, Burners keeps showing it
+  function finishSteakGuide() {
+    clearT3GuidedTimers();
+    clearT3Timers();
+    if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = true;
+    const b = t3SteakGuideBurner;
+    resetSteakSession(b);
+    t3FoodBurnerKind[b] = "temp";
+    setKnobAngle(b, 0, false, false);
+    currentT3BurnerLevels[b] = "off";
+    resetT3BurnerToOff(b);
+    const other = steakOtherBurner();
+    if (isT3KnobOn(other)) {
+      activePrcKnobIndex = other;
+      state.task3IsRunning = true;
+      if (t3SteakSessions[other] || t3FoodBurnerKind[other] === "food") {
+        showT3Screen("foodBurnerStatus");
+      } else {
+        // Only a temperature burner is left: regular Burner Status for it
+        t3FoodBurnerKind[1] = "food"; t3FoodBurnerKind[2] = "temp";
+        updateSteakTile();
+        showT3Screen("burnerStatus");
+      }
+    } else {
+      activePrcKnobIndex = null;
+      state.task3Mode = "temp";
+      state.task3IsRunning = false;
+      if (els.tStartActiveBurner1) els.tStartActiveBurner1.hidden = true;
+      t3FoodBurnerKind[1] = "food"; t3FoodBurnerKind[2] = "temp";
+      updateSteakTile();
+      showT3Screen("start");
+    }
+    updateCooktopActiveState();
+    updateNavbarState();
+    playSound("toggleOff");
+  }
+
   window.startGuidedCooking = startGuidedCooking;
-  window.startSteakGuided = (step = 1) => startGuidedCooking(step, "steak");
+  window.startSteakGuided = (step = 1, burner = t3SteakGuideBurner) => {
+    t3SteakGuideBurner = steakBurnerFor(burner);
+    activePrcKnobIndex = t3SteakGuideBurner;
+    startGuidedCooking(step, "steak");
+  };
   window.setGuidedStep = setGuidedStep;
   window.exitGuidedCooking = exitGuidedCooking;
   window.finishGuidedCookingAndTurnOff = finishGuidedCookingAndTurnOff;
@@ -4900,7 +5004,7 @@
     const wasExplore = t3PcExplore;
     setT3PcExplore(false);
     if (wasExplore) turnOffBurner = false; // exploring had no burner: leave every knob as it is
-    if (turnOffBurner && typeof resetSteakSession === "function") resetSteakSession();
+    if (turnOffBurner && typeof resetSteakSession === "function") resetSteakSession(steakBurnerFor(activePrcKnobIndex || 1));
     clearT3Timers();
     dismissPrcTimerAndToast();
     ensureNavbarVisible();
@@ -7008,8 +7112,13 @@
         state.task3Mode = "food";
         // Steak gets the step-by-step guide (Figma 3584:24099); other beef types keep the plain tile
         const beefType = (els.t3BeefValType && els.t3BeefValType.textContent.trim()) || "Steak";
-        if (beefType === "Steak") startSteakSession();
-        else resetSteakSession();
+        // The beef runs on the left burner whose knob is at PRC (Rear Left or Front Left)
+        const b = steakBurnerFor(activePrcKnobIndex || 1);
+        const other = b === 1 ? 2 : 1;
+        t3FoodBurnerKind[b] = "food";
+        if (!t3SteakSessions[other]) t3FoodBurnerKind[other] = "temp";
+        if (beefType === "Steak") startSteakSession(b);
+        else resetSteakSession(b);
         showT3Screen("foodBurnerStatus");
       });
     }
@@ -8021,21 +8130,24 @@
     }
 
     // Steak "Start Steps" pill on the Burners screen (Figma 3584:24326)
-    const steakStartSteps = document.getElementById("t3SteakStartStepsBtn");
-    if (steakStartSteps) {
-      let lastSteakTrigger = 0;
+    let lastSteakTrigger = 0;
+    document.querySelectorAll(".t3-steak-start-steps-btn").forEach((btn) => {
+      const b = Number(btn.getAttribute("data-burner")) || 1;
       const openSteakSteps = (e) => {
         const now = Date.now();
         if (now - lastSteakTrigger < 350) return;
         lastSteakTrigger = now;
         if (e) { e.stopPropagation(); e.preventDefault(); }
+        if (!t3SteakSessions[b]) return;
         if (els.t3ToastPreheatComplete) els.t3ToastPreheatComplete.classList.remove("is-visible");
         playSound("toggleOn");
-        startGuidedCooking(isSteakPreheated() ? 1 : 0, "steak");
+        t3SteakGuideBurner = b;
+        activePrcKnobIndex = b;
+        startGuidedCooking(isSteakPreheated(b) ? 1 : 0, "steak");
       };
-      steakStartSteps.addEventListener("click", openSteakSteps);
-      steakStartSteps.addEventListener("touchend", openSteakSteps);
-    }
+      btn.addEventListener("click", openSteakSteps);
+      btn.addEventListener("touchend", openSteakSteps);
+    });
 
     // Step 6: Done -> stops the alert, shows "Enjoy!" (Figma 3451:25661)
     if (els.t3GuidedBtnDone4) {
@@ -8474,8 +8586,9 @@
             setKnobAngle(1, -56, false, false);
             activePrcKnobIndex = 1;
             currentT3BurnerLevels[1] = "prc";
-            startSteakSession();
-            markSteakPreheated();
+            t3SteakGuideBurner = 1;
+            startSteakSession(1);
+            markSteakPreheated(1);
             startGuidedCooking(1, "steak");
           } else {
             showT3Screen(stage);

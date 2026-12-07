@@ -46,7 +46,8 @@ and never changes:
   participant can browse every mode, but **START stays disabled** until they turn a knob to **PRC**;
   then that burner is picked and START turns on. Off by default; the setting is remembered, so check
   it before each participant (button is pink when on).
-- **Steak steps:** Front Left knob to **PRC** → **Food → Beef** (Type Steak) → **START**. The Burners
+- **Steak steps:** Rear Left **or** Front Left knob to **PRC** → **Food → Beef** (Type Steak) → **START**
+  (both burners can run a steak at the same time, each with its own tile and Start Steps). The Burners
   tile shows "Steak / Med Rare / Preheat to 435°F" with **▶ Start Steps** (Figma section 3584:24099).
   The guide: preheat → clean pan → oil → sear 2 min (Start timer) → **Flipped** → second side 2 min →
   **Flipped** → temperature drops to 375°F → **Next** → cook 4:15 → **Flipped** → baste 4:15 →

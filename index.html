@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-140516">
+  <link rel="stylesheet" href="./styles.css?v=20261207-141652">
 </head>
 <body>
   <div class="test-environment">
@@ -2295,8 +2295,8 @@
               <div class="t3-food-status-card t3-food-status-card-fl" aria-hidden="true"></div>
 
               <!-- Burner mode icons: Rear Left temperature, Front Left food (steak) -->
-              <img class="t3-mode-icon t3-mode-icon-rl" src="./assets/burner-modes/burner-mode-temperature.png" alt="" aria-hidden="true">
-              <img class="t3-mode-icon t3-mode-icon-fl" src="./assets/burner-modes/burner-mode-food.png" alt="" aria-hidden="true">
+              <img class="t3-mode-icon t3-mode-icon-rl" id="t3FoodStatusIconRL" src="./assets/burner-modes/burner-mode-temperature.png" alt="" aria-hidden="true">
+              <img class="t3-mode-icon t3-mode-icon-fl" id="t3FoodStatusIconFL" src="./assets/burner-modes/burner-mode-food.png" alt="" aria-hidden="true">
 
               <!-- Rear Left Burner Readout -->
               <div class="t3-burner-status-temp-display" id="t3FoodBurnerStatusTempDisplay">
@@ -2309,8 +2309,23 @@
                 <span class="t3-food-burner-fl-doneness" id="t3FoodBurnerStatusFLDoneness">Med Rare</span>
                 <span class="t3-food-burner-fl-sub" id="t3FoodBurnerStatusFLSub">Preheat to 435°F</span>
               </div>
+              <!-- Rear Left food readout (steak on the Rear Left burner) -->
+              <div class="t3-food-burner-status-fl-text t3-food-burner-status-rl-food" id="t3FoodBurnerStatusRLFood">
+                <span class="t3-food-burner-fl-type" id="t3FoodBurnerStatusRLType">Steak</span>
+                <span class="t3-food-burner-fl-doneness" id="t3FoodBurnerStatusRLDoneness">Med Rare</span>
+                <span class="t3-food-burner-fl-sub" id="t3FoodBurnerStatusRLSub">Preheat to 435°F</span>
+              </div>
+              <!-- Front Left temperature readout (when the steak is on the Rear Left burner) -->
+              <div class="t3-burner-status-temp-display t3-food-burner-status-fl-temp" id="t3FoodBurnerStatusFLTemp">
+                <span class="t3-food-status-label">Temperature</span>
+                <span class="t3-food-status-value" id="t3FoodBurnerStatusFLTempVal">375°F</span>
+              </div>
+              <button type="button" class="t3-pancakes-guided-start-btn t3-steak-start-steps-btn" id="t3SteakStartStepsBtnRL" data-burner="2" aria-label="Start Rear Left Steak Guided Cooking">
+                <img src="./assets/task3c/pancakes/guided_start_play_v2.svg" alt="" aria-hidden="true">
+                <span>Start Steps</span>
+              </button>
               <!-- Steak "Start Steps" pill (Figma 3584:24326): opens step-by-step guided cooking -->
-              <button type="button" class="t3-pancakes-guided-start-btn t3-steak-start-steps-btn" id="t3SteakStartStepsBtn" aria-label="Start Steak Guided Cooking">
+              <button type="button" class="t3-pancakes-guided-start-btn t3-steak-start-steps-btn" id="t3SteakStartStepsBtn" data-burner="1" aria-label="Start Front Left Steak Guided Cooking">
                 <img src="./assets/task3c/pancakes/guided_start_play_v2.svg" alt="" aria-hidden="true">
                 <span>Start Steps</span>
               </button>
@@ -2476,6 +2491,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261207-140516"></script>
+  <script src="./app.js?v=20261207-141652"></script>
 </body>
 </html>
