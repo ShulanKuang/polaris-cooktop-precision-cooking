@@ -8379,3 +8379,33 @@ body.is-pc-explore .t3-explore-bar-cover {
 }
 .t3-main-temp-mirror > div { text-align: left; }
 #t3ScreenPancakesPreheat .t3-burner-roller { z-index: 9; }
+
+/* Large-burner steak tile on the Pancakes Burners view (clones of the food-status tile) */
+#t3ScreenPancakesPreheat .t3-pan-steak-main-card,
+#t3ScreenPancakesPreheat .t3-pan-steak-main-food,
+#t3ScreenPancakesPreheat .t3-pan-steak-main-pill { display: none; }
+#t3ScreenPancakesPreheat.is-steak-main .t3-pan-steak-main-card {
+  display: block; left: 521px; top: 214px; width: 300px; height: 132px; border-radius: 0 12px 12px 0;
+}
+#t3ScreenPancakesPreheat.is-steak-main .t3-pan-steak-main-food {
+  display: flex; position: absolute; left: 631px; top: 233px; width: 178px;
+  flex-direction: column; align-items: flex-start; z-index: 10; pointer-events: none;
+}
+#t3ScreenPancakesPreheat .t3-pan-steak-main-food > span { text-align: left; color: #fff; white-space: nowrap; }
+#t3ScreenPancakesPreheat .t3-pan-steak-main-food .t3-food-burner-fl-type {
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px; font-weight: 500; line-height: 28px; letter-spacing: 0.44px;
+}
+#t3ScreenPancakesPreheat .t3-pan-steak-main-food .t3-food-burner-fl-doneness {
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 28px; font-weight: 600; line-height: 34px; letter-spacing: 0.56px; margin-top: 2px;
+}
+#t3ScreenPancakesPreheat.is-steak-main .t3-pan-steak-main-sub {
+  display: block; margin-top: 2px;
+  font-family: "Profile Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px; font-weight: 500; line-height: 28px; letter-spacing: 0.44px;
+}
+#t3ScreenPancakesPreheat.is-steak-main .t3-pan-steak-main-pill { display: flex; left: 631px; top: 330px; z-index: 25; }
+#t3ScreenPancakesPreheat.is-steak-main.is-steak-main-preheated .t3-pan-steak-main-food { top: 247px; }
+#t3ScreenPancakesPreheat.is-steak-main.is-steak-main-preheated .t3-pan-steak-main-sub { display: none; }
+#t3ScreenPancakesPreheat.is-steak-main.is-steak-main-preheated .t3-pan-steak-main-pill { top: 316px; }

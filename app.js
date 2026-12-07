@@ -1666,7 +1666,9 @@
     // The screen always follows the knobs: no running burner -> plain Burners screen
     if (stage === "burnerStatus" && !getT3StatusBurner()) stage = "start";
     // Pancakes still cooking on Front Left keeps its Burners view (other burners show live on it)
-    if ((stage === "start" || stage === "burnerStatus") && t3PancakesActive && isT3KnobOn(1)) {
+    let rlFoodNow = false;
+    try { rlFoodNow = Boolean(t3SteakSessions[2]) || t3FoodBurnerKind[2] === "food"; } catch (e) { rlFoodNow = false; }
+    if ((stage === "start" || stage === "burnerStatus" || (stage === "foodBurnerStatus" && !rlFoodNow)) && t3PancakesActive && isT3KnobOn(1)) {
       stage = "pancakesPreheat";
       activePrcKnobIndex = 1;
     }
@@ -2007,6 +2009,12 @@
       const mainDone = document.getElementById("t3FoodBurnerStatusMainDoneness");
       if (mainDone) mainDone.textContent = beefDoneTxt;
       if (t3SteakSessions[1] && els.t3FoodBurnerStatusFLType) els.t3FoodBurnerStatusFLType.textContent = "Steak";
+      // Pancakes still on Front Left (Rear Left has a steak): keep showing Pancakes there
+      if (t3PancakesActive && isT3KnobOn(1)) {
+        if (els.t3FoodBurnerStatusFLType) els.t3FoodBurnerStatusFLType.textContent = "Pancakes";
+        if (els.t3FoodBurnerStatusFLDoneness) els.t3FoodBurnerStatusFLDoneness.textContent = (els.t3PancakesPreheatTemp && els.t3PancakesPreheatTemp.textContent) || "400°F";
+        t3FoodBurnerKind[1] = "food";
+      }
       const flTempVal = document.getElementById("t3FoodBurnerStatusFLTempVal");
       if (flTempVal) flTempVal.textContent = `${t3BurnerTargetTemps[1] || targetTemp}°F`;
       if (typeof updateSteakTile === "function") updateSteakTile();
@@ -2017,9 +2025,10 @@
     }
 
     if (stage === "pancakesPreheat") {
-      // Live right-side burners + large-burner Temperature tile on this Burners view
+      // Live right-side burners + large-burner Temperature / Steak tile on this Burners view
       syncAllT3RollersWithKnobs();
       updateMainTempMirror();
+      if (typeof updateSteakTile === "function") updateSteakTile();
       const isKnob2Off = !knobsState[1] || Math.abs(knobsState[1].angle) <= 12;
       if (els.t3PancakesBurnerOffRL) {
         els.t3PancakesBurnerOffRL.hidden = !isKnob2Off;
@@ -2178,6 +2187,25 @@
     cloneStatusRollersInto(food, "t3FoodBurnerRoller", food && food.querySelector(".t3-food-status-card"));
     const pan = els.t3ScreenPancakesPreheat;
     cloneStatusRollersInto(pan, "t3PancakesBurnerRoller", pan && pan.querySelector(".t3-screen-bg"));
+    // Large-burner steak tile + Start Steps on the Pancakes view too (pancakes keeps its own view)
+    if (pan && food && !pan.querySelector(".t3-pan-steak-main-card")) {
+      const card = food.querySelector(".t3-food-status-card-main");
+      const txt = document.getElementById("t3FoodBurnerStatusMainFood");
+      const pill = document.getElementById("t3SteakStartStepsBtnMain");
+      [[card, "t3-pan-steak-main-card"], [txt, "t3-pan-steak-main-food"], [pill, "t3-pan-steak-main-pill"]].forEach(([el, cls]) => {
+        if (!el) return;
+        const c = el.cloneNode(true);
+        c.removeAttribute("id");
+        c.querySelectorAll("[id]").forEach((x) => {
+          if (x.id === "t3FoodBurnerStatusMainDoneness") x.classList.add("t3-pan-steak-main-doneness");
+          if (x.id === "t3FoodBurnerStatusMainSub") x.classList.add("t3-pan-steak-main-sub");
+          x.removeAttribute("id");
+        });
+        c.classList.remove("t3-food-status-card-main", "t3-food-burner-status-main-food");
+        c.classList.add(cls);
+        pan.appendChild(c);
+      });
+    }
     // Large-burner Temperature tile mirrored onto these Burners views (filled from the status tile)
     [food, pan].forEach((scr) => {
       const src = document.getElementById("t3BurnerTextTile");
@@ -3859,6 +3887,14 @@
     scr.classList.toggle("is-steak-rl-preheated", isSteakPreheated(2));
     scr.classList.toggle("is-steak-main", Boolean(t3SteakSessions[4]));
     scr.classList.toggle("is-steak-main-preheated", isSteakPreheated(4));
+    const pan = els.t3ScreenPancakesPreheat;
+    if (pan) {
+      pan.classList.toggle("is-steak-main", Boolean(t3SteakSessions[4]));
+      pan.classList.toggle("is-steak-main-preheated", isSteakPreheated(4));
+      const d = pan.querySelector(".t3-pan-steak-main-doneness");
+      const done = document.getElementById("t3FoodBurnerStatusMainDoneness");
+      if (d && done) d.textContent = done.textContent;
+    }
     scr.classList.toggle("is-rl-food", t3FoodBurnerKind[2] === "food" && isT3KnobOn(2));
     scr.classList.toggle("is-fl-temp", t3FoodBurnerKind[1] === "temp" && isT3KnobOn(1));
     const icon = (kind) => `./assets/burner-modes/burner-mode-${kind === "food" ? "food" : "temperature"}.png`;
@@ -7234,6 +7270,7 @@
           t3FoodBurnerKind[b] = "food";
           if (!t3SteakSessions[other]) t3FoodBurnerKind[other] = "temp";
         } else {
+          if (t3TempRunningBurner === 4) t3TempRunningBurner = null;
           // Largest burner: the left burners keep what they show; an idle Front Left default is temperature
           if (!t3SteakSessions[1] && !isT3KnobOn(1)) t3FoodBurnerKind[1] = "temp";
         }
