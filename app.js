@@ -3328,7 +3328,16 @@
     });
   }
 
+  // A new Precision Cooking session starts with every mode tile in its normal (enabled) state:
+  // a tile only looks selected after it is pressed in this session.
+  function clearT3ModeSelections() {
+    document.querySelectorAll("#t3FoodScroll .t3-food-card.is-selected, #t3TechniqueScroll .t3-tech-card.is-selected, #t3RecentContainer .t3-recent-card.is-selected")
+      .forEach((c) => c.classList.remove("is-selected"));
+  }
+  window.clearT3ModeSelections = clearT3ModeSelections;
+
   function transitionToT3Temperature() {
+    clearT3ModeSelections();
     clearT3Timers();
     dismissPrcTimerAndToast();
 
