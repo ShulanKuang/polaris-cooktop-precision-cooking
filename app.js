@@ -1472,8 +1472,42 @@
     t3PcExplore = Boolean(on);
     document.body.classList.toggle("is-pc-explore", t3PcExplore);
     if (t3PcExplore) coverBakedActivityBars();
+    else hideT3KnobPrcToast();
     updateCooktopActiveState();
   }
+  // "Turn knob to PRC" toast: shown when a disabled START is tapped while exploring (Figma 3584:24088)
+  let t3KnobPrcToastTimer = null;
+  function showT3KnobPrcToast() {
+    const toast = document.getElementById("t3ToastKnobPrc");
+    if (!toast) return;
+    toast.classList.add("is-visible");
+    clearTimeout(t3KnobPrcToastTimer);
+    t3KnobPrcToastTimer = setTimeout(hideT3KnobPrcToast, 5000);
+  }
+  function hideT3KnobPrcToast() {
+    clearTimeout(t3KnobPrcToastTimer);
+    t3KnobPrcToastTimer = null;
+    const toast = document.getElementById("t3ToastKnobPrc");
+    if (toast) toast.classList.remove("is-visible");
+  }
+  // Capture phase, so the START buttons' own handlers (click and iPad touchstart) never run while exploring
+  function blockExploreStart(e) {
+    if (!t3PcExplore) return;
+    const start = e.target.closest && e.target.closest(".t3-temp-start-btn, .t3-digipad-start-btn, .t3-recipe-start-btn, .t3-beef-start-btn");
+    if (!start) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    showT3KnobPrcToast();
+  }
+  document.addEventListener("click", blockExploreStart, true);
+  document.addEventListener("touchstart", blockExploreStart, { capture: true, passive: false });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("#t3ToastKnobPrcOk, #t3ToastKnobPrcClose")) {
+      playSound("touch");
+      hideT3KnobPrcToast();
+    }
+  });
+
   // The Precision Cooking backgrounds have the running activity bar baked into their bottom 12px.
   // While exploring (nothing cooking) each one gets a strip that repeats the 12px just above it.
   function coverBakedActivityBars() {

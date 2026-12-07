@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-115416">
+  <link rel="stylesheet" href="./styles.css?v=20261207-120138">
 </head>
 <body>
   <div class="test-environment">
@@ -2145,6 +2145,15 @@
             </div>
 
             <!-- PREHEAT COMPLETE TOAST (FIGMA 2348-17541 WITH SPRING MOTION ANIMATION - SHARED ACROSS COMPLETION SCREENS) -->
+            <!-- PC CARD explore: tapping a disabled START (Figma 3584:24088) -->
+            <div class="t3-toast-knob-prc" id="t3ToastKnobPrc" role="status" aria-live="polite">
+              <span class="t3-toast-knob-prc-text">Turn knob to PRC to set Precision Cooking.</span>
+              <button type="button" class="t3-toast-knob-prc-ok" id="t3ToastKnobPrcOk">OK</button>
+              <button type="button" class="t3-toast-knob-prc-close" id="t3ToastKnobPrcClose" aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="#b837a2" stroke-width="2.4" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+
             <div class="t3-toast-card t3-toast-complete-card" id="t3ToastPreheatComplete">
               <img class="t3-toast-complete-img" src="./assets/toast-preheat-complete.png" alt="Preheat complete. OK ✕">
               <button type="button" class="t3-toast-complete-ok-btn" id="t3ToastCompleteOk" aria-label="OK"></button>
@@ -2267,6 +2276,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261207-115416"></script>
+  <script src="./app.js?v=20261207-120138"></script>
 </body>
 </html>
