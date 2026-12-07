@@ -1655,7 +1655,8 @@
   // started (START pressed) and whose knob is still on. A knob that is merely turned on (still
   // being set up) shows just the light disc with the dark icon - no label, no mode.
   function getT3StatusBurner() {
-    if ((t3TempRunningBurner === 1 || t3TempRunningBurner === 2) && isT3KnobOn(t3TempRunningBurner)) return t3TempRunningBurner;
+    // Temperature can run on Front Left (1), Rear Left (2) or the largest burner (4)
+    if ((t3TempRunningBurner === 1 || t3TempRunningBurner === 2 || t3TempRunningBurner === 4) && isT3KnobOn(t3TempRunningBurner)) return t3TempRunningBurner;
     return null;
   }
   window.getT3StatusBurner = getT3StatusBurner;
@@ -1907,7 +1908,11 @@
     }
     if (stage === "burnerStatus") {
       const statusBurner = getT3StatusBurner() || 2;
-      if (els.t3ScreenBurnerStatus) els.t3ScreenBurnerStatus.classList.toggle("is-status-fl", statusBurner === 1);
+      if (els.t3ScreenBurnerStatus) {
+        els.t3ScreenBurnerStatus.classList.toggle("is-status-fl", statusBurner === 1);
+        // Largest burner: tile to the right of the 176px burner (same placement as Figma 3584:24326)
+        els.t3ScreenBurnerStatus.classList.toggle("is-status-main", statusBurner === 4);
+      }
       const targetTemp = t3BurnerTargetTemps[statusBurner] || state.task3TargetTemp || 350;
       if (els.tStartActiveBurner1) {
         els.tStartActiveBurner1.hidden = (statusBurner !== 2);
@@ -1934,10 +1939,15 @@
       currentT3BurnerLevels[statusBurner] = "prc";
       activePrcKnobIndex = statusBurner;
 
-      // Reset the setting roller of the running burner so it doesn't cover the running status card
-      resetT3BurnerToOff(statusBurner);
-      const statusRoller = document.getElementById(`t3BurnerRoller${statusBurner}`);
-      if (statusRoller) statusRoller.classList.remove("is-active");
+      // Reset the setting roller of the running burner so it doesn't cover the running status card.
+      // The largest burner has no baked status circle: its live roller shows the PRC (thermometer) state.
+      if (statusBurner !== 4) {
+        resetT3BurnerToOff(statusBurner);
+        const statusRoller = document.getElementById(`t3BurnerRoller${statusBurner}`);
+        if (statusRoller) statusRoller.classList.remove("is-active");
+      } else {
+        syncAllT3RollersWithKnobs();
+      }
 
       // Do NOT turn off any other knobs that the user may have turned on!
       [1, 2, 3, 4, 5].filter(i => i !== statusBurner).forEach(i => {
@@ -2524,11 +2534,11 @@
 
     // On burnerStatus: the running temperature burner (Rear Left or Front Left).
     // If the user turns that knob OFF, turn the burner off and return to start!
-    if (isBurnerStatus && index === (t3TempRunningBurner || 2) && (index === 1 || index === 2)) {
+    if (isBurnerStatus && index === (t3TempRunningBurner || 2) && (index === 1 || index === 2 || index === 4)) {
       if (isOff) {
         currentT3BurnerLevels[index] = "off";
         resetT3BurnerToOff(index);
-        if (els.t3ScreenBurnerStatus) els.t3ScreenBurnerStatus.classList.remove("is-status-fl");
+        if (els.t3ScreenBurnerStatus) els.t3ScreenBurnerStatus.classList.remove("is-status-fl", "is-status-main");
         if (els.tStartActiveBurner1) els.tStartActiveBurner1.hidden = true;
         state.task3Mode = "temp";
         state.task3IsRunning = false;
@@ -2729,6 +2739,7 @@
         setT3PcExplore(false);
         startT3BurnerArc(targetIndex, { transitToSpotlight: false });
         updateT3PcBurnerIdentity();
+        if (els.t3BeefValBurner) els.t3BeefValBurner.textContent = (T3_BURNER_LABELS[index] || "Front Left Burner").replace(" Burner", "");
       }
 
       // Translate strip to center index 11 (temp icon)
@@ -4768,7 +4779,7 @@
   // TASK 3B: PREHEAT DIRECTLY ON BURNER STATUS (FIGMA 2310:12162 & 3051:42542 & 3051:42525)
   function startT3Preheat() {
     state.task3IsRunning = true;
-    t3TempRunningBurner = (activePrcKnobIndex === 1 || activePrcKnobIndex === 2) ? activePrcKnobIndex : 2;
+    t3TempRunningBurner = (activePrcKnobIndex === 1 || activePrcKnobIndex === 2 || activePrcKnobIndex === 4) ? activePrcKnobIndex : 2;
     clearT3Timers();
     hideT3CompleteToast();
     showT3Screen("burnerStatus");
