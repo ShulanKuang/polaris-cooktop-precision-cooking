@@ -6965,7 +6965,7 @@
     });
 
     // Beef Menu Screen (Figma 3028:28875): Scrollable 6-tile drawer & view switching
-    let currentBeefTab = "burner";
+    let currentBeefTab = "type"; // side panel order: Type, Doneness, Thickness, Burner, Cookware, Tips
     let isDonenessDesc = false;
     let currentBeefType = "Steak";
     let currentBeefDoneness = "Med Rare";
@@ -7054,6 +7054,8 @@
         els.t3BeefTypeCarouselWrap.style.display = (currentBeefTab === "type") ? "flex" : "none";
         if (currentBeefTab === "type") {
           selectBeefType(currentBeefType, false);
+          // The carousel can't scroll while hidden: center the selected card once it's laid out
+          requestAnimationFrame(() => { if (currentBeefTab === "type") selectBeefType(currentBeefType, false); });
         }
       }
 
@@ -7062,6 +7064,7 @@
         els.t3BeefDonenessCarouselWrap.style.display = (currentBeefTab === "doneness") ? "flex" : "none";
         if (currentBeefTab === "doneness") {
           selectBeefDoneness(currentBeefDoneness, false);
+          requestAnimationFrame(() => { if (currentBeefTab === "doneness") selectBeefDoneness(currentBeefDoneness, false); });
         }
       }
 
