@@ -3158,10 +3158,10 @@
         scrollToT3Temp(state.task3TargetTemp || 350, false);
       });
 
-      // Knob-to-PRC entry slides 20% slower than other screens (540ms vs 450ms) so the change is easy to see
+      // Knob-to-PRC entry slides slower than other screens (650ms vs 450ms) so the change is easy to see
       slideTransition(outgoingScreen, els.t3ScreenTemperature, "left", () => {
         scrollToT3Temp(state.task3TargetTemp || 350, false);
-      }, 540);
+      }, 650);
     } else {
       showT3Screen("temperature");
       requestAnimationFrame(() => {
