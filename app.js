@@ -3955,7 +3955,7 @@
   // Cards can be swiped/tapped BACK to an earlier step (that step restarts), never forward:
   // moving forward is done with the step's own button (Next / timer / Flipped).
   function canGuidedGoBack() {
-    return t3GuidedStep >= 2 && t3GuidedPhase !== "running" && t3GuidedPhase !== "adjusting";
+    return t3GuidedStep >= 2 && t3GuidedPhase !== "running" && t3GuidedPhase !== "adjusting" && t3GuidedPhase !== "ready";
   }
 
   function goBackToGuidedStep(target) {
@@ -4137,7 +4137,7 @@
     if (els.t3GuidedBtnPreheating) els.t3GuidedBtnPreheating.hidden = (step !== 0);
     if (els.t3GuidedBtnNext) els.t3GuidedBtnNext.hidden = !showNext;
     if (els.t3GuidedBtnStartTimer) {
-      els.t3GuidedBtnStartTimer.hidden = !(timerStep && phase !== "running");
+      els.t3GuidedBtnStartTimer.hidden = !(timerStep && phase !== "running" && phase !== "ready");
       if (timerStep && els.t3GuidedBtnStartTimerText) {
         els.t3GuidedBtnStartTimerText.textContent = timerCfg.label;
       }
@@ -4152,6 +4152,8 @@
       // Steak steps 6 and 8: plain "Flipped" (Figma 3590:29477, 3589:28187)
       els.t3GuidedBtnFlipped.classList.toggle("no-icon", isSteak && step !== 4);
     }
+    const steakDoneBtn = document.getElementById("t3SteakBtnDone");
+    if (steakDoneBtn) steakDoneBtn.hidden = !(isSteak && step === cfg.last && phase === "ready");
     const movedBtn = document.getElementById("t3SteakBtnMoved");
     if (movedBtn) movedBtn.hidden = !(isSteak && step === 10);
     if (els.t3GuidedStep4Btns) els.t3GuidedStep4Btns.hidden = isSteak || (step !== cfg.last);
@@ -4284,10 +4286,9 @@
         clearT3GuidedTimers();
         playTimerNotificationSound();
         if (cfg.rest) {
-          // Steak resting done: "Enjoy!" with the Steak Recap
-          setGuidedStep(step, "idle", false);
-          fillGuidedRecap();
-          if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = false;
+          // Steak resting done: chime + "Ready for serve." with Done (Figma 3591:40278);
+          // Done opens the "Enjoy!" Steak Recap
+          setGuidedStep(step, "ready", false);
           return;
         }
         armGuidedOvercook(step + 1);
@@ -8126,6 +8127,18 @@
         endGuidedWait(10);
         clearT3GuidedTimers();
         startGuidedTimer(11, true);
+      });
+    }
+
+    // Steak step 11: Done (Ready for serve) -> "Enjoy!" Steak Recap
+    const steakDoneBtn = document.getElementById("t3SteakBtnDone");
+    if (steakDoneBtn) {
+      steakDoneBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (t3GuidedRecipe !== "steak" || t3GuidedPhase !== "ready") return;
+        playSound("touch");
+        fillGuidedRecap();
+        if (els.t3GuidedDoneModal) els.t3GuidedDoneModal.hidden = false;
       });
     }
 

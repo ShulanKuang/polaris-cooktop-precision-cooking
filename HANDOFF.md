@@ -51,7 +51,7 @@ and never changes:
   tile shows "Steak / Med Rare / Preheat to 435°F" with **▶ Start Steps** (Figma section 3584:24099).
   The guide: preheat → clean pan → oil → sear 2 min (Start timer) → **Flipped** → second side 2 min →
   **Flipped** → temperature drops to 375°F → **Next** → cook 4:15 → **Flipped** → baste 4:15 →
-  **Moved** (or turn the knob OFF) → rest 6 min → **Enjoy!** Steak Recap. Timers run fast: 2 min = 12 s,
+  **Moved** (or turn the knob OFF) → rest 6 min → chime + "Ready for serve." → **✓ Done** → **Enjoy!** Steak Recap. Timers run fast: 2 min = 12 s,
   4:15 = 18 s, 6 min = 15 s, preheat 8 s. Jump straight in with **Jump → 3C-steakGuided**.
 - **Jump to a screen:** with the toolbar showing, use the **Jump** dropdown.
 - **Something looks stuck:** close the home-screen app (swipe it away) and open it again, or reload

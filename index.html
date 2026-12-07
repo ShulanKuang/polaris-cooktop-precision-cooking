@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-141652">
+  <link rel="stylesheet" href="./styles.css?v=20261207-143532">
 </head>
 <body>
   <div class="test-environment">
@@ -2172,7 +2172,7 @@
                       </div>
                     </div>
                     <div class="t3-guided-card-body">
-                      <div class="t3-guided-card-text">Rest for 6:00 then serve.</div>
+                      <div class="t3-guided-card-text"><span class="t3-steak-text-rest">Rest for 6:00 then serve.</span><span class="t3-steak-text-ready">Ready for serve.</span></div>
                     </div>
                   </div>
                 </div>
@@ -2204,6 +2204,11 @@
                 <button type="button" class="t3-guided-action-btn is-disabled has-icon is-step-cooking" id="t3SteakBtnResting" hidden>
                   <img src="./assets/task3c/pancakes/guided_timer_dark.svg" alt="" class="t3-guided-btn-icon is-timer-icon">
                   <span>Resting...</span>
+                </button>
+                <!-- Steak step 11 after resting: Ready for serve -> Done (Figma 3591:40278) -->
+                <button type="button" class="t3-guided-action-btn is-primary has-icon" id="t3SteakBtnDone" hidden>
+                  <img src="./assets/task3c/pancakes/guided_check.svg" alt="" class="t3-guided-btn-icon is-check-icon">
+                  <span>Done</span>
                 </button>
                 <div class="t3-guided-step4-btns" id="t3GuidedStep4Btns" hidden>
                   <button type="button" class="t3-guided-action-btn is-primary has-icon is-step4-done" id="t3GuidedBtnDone4">
@@ -2491,6 +2496,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261207-141652"></script>
+  <script src="./app.js?v=20261207-143532"></script>
 </body>
 </html>
