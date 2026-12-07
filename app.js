@@ -4298,8 +4298,8 @@
     if (restingBtn) restingBtn.hidden = !(isRest && phase === "running");
     if (els.t3GuidedBtnFlipped) {
       els.t3GuidedBtnFlipped.hidden = !isFlipStep;
-      // Steak steps 6 and 8: plain "Flipped" (Figma 3590:29477, 3589:28187)
-      els.t3GuidedBtnFlipped.classList.toggle("no-icon", isSteak && step !== 4);
+      // Every Flipped has the check icon (Figma 3590:29599, 3589:28631)
+      els.t3GuidedBtnFlipped.classList.remove("no-icon");
     }
     const steakDoneBtn = document.getElementById("t3SteakBtnDone");
     if (steakDoneBtn) steakDoneBtn.hidden = !(isSteak && step === cfg.last && phase === "ready");
