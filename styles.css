@@ -8158,3 +8158,18 @@ body.is-pc-explore .t3-beef-start-btn {
   pointer-events: none !important;
   filter: grayscale(1);
 }
+
+/* Explore with nothing cooking: hide the activity bar baked into PC backgrounds (bottom 12px) */
+.t3-explore-bar-cover { display: none; }
+body.is-pc-explore .t3-explore-bar-cover {
+  display: block;
+  position: absolute;
+  left: -90px;              /* same box as .t3-screen-bg */
+  top: 372px;
+  width: 1024px;
+  height: 12px;
+  background-size: 1024px 384px;
+  background-position: 0 -360px;  /* repeat rows 360-372 of the same image */
+  background-repeat: no-repeat;
+  pointer-events: none;
+}

@@ -1471,7 +1471,26 @@
   function setT3PcExplore(on) {
     t3PcExplore = Boolean(on);
     document.body.classList.toggle("is-pc-explore", t3PcExplore);
+    if (t3PcExplore) coverBakedActivityBars();
     updateCooktopActiveState();
+  }
+  // The Precision Cooking backgrounds have the running activity bar baked into their bottom 12px.
+  // While exploring (nothing cooking) each one gets a strip that repeats the 12px just above it.
+  function coverBakedActivityBars() {
+    document.querySelectorAll(".t3-screen > img.t3-screen-bg").forEach(img => {
+      let cover = img.nextElementSibling;
+      if (!cover || !cover.classList.contains("t3-explore-bar-cover")) {
+        cover = document.createElement("div");
+        cover.className = "t3-explore-bar-cover";
+        cover.setAttribute("aria-hidden", "true");
+        img.insertAdjacentElement("afterend", cover);
+      }
+      const src = img.getAttribute("src");
+      if (cover.dataset.src !== src) {
+        cover.dataset.src = src;
+        cover.style.backgroundImage = `url("${src}")`;
+      }
+    });
   }
   window.setT3PcExplore = setT3PcExplore;
   let t3Stage = "start"; // "start" | "turnknob" | "spotlight" | "temperature" | "preheat" | "completed" | "burnerStatus"
