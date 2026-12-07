@@ -2207,50 +2207,26 @@
       }
     });
 
-    // 1s delay when knob turns to Precision Cooking position before magenta arc starts to run
+    // Same as a power level: 1s after the knob stops at PRC, go straight to the enabled state
+    // (white disc, dark thermometer icon) with the start sound, then switch to Precision Cooking.
     t.preArc = setTimeout(() => {
       t.preArc = null;
       if (currentT3BurnerLevels[index] !== "prc") return;
 
-      // Begin 0.8s magenta arc animation from 12 o'clock top point
       rollers.forEach(roller => {
-        roller.classList.add("has-arc");
-        const arcCircle = getT3PrcArcGroup(roller);
-        requestAnimationFrame(() => {
-          if (!roller.classList.contains("has-arc")) return;
-          roller.classList.add("is-arcing");
-          if (arcCircle) {
-            arcCircle.style.transition = "stroke-dashoffset 800ms linear";
-            arcCircle.style.strokeDashoffset = "0";
-          }
-        });
+        roller.classList.remove("has-arc", "is-arcing");
+        roller.classList.add("is-confirmed");
       });
+      playSound("toggleOn");
 
-      // Exactly at 0.8s after arc start: arc finishes full circle -> transition to confirmed active state (white background disc with dark thermometer icon)
-      t.arc = setTimeout(() => {
-        t.arc = null;
-        if (currentT3BurnerLevels[index] !== "prc") return;
-
-        rollers.forEach(roller => {
-          roller.classList.remove("has-arc", "is-arcing");
-          roller.classList.add("is-confirmed");
-          const arcCircle = getT3PrcArcGroup(roller);
-          if (arcCircle) {
-            arcCircle.style.transition = "none";
-            arcCircle.style.strokeDashoffset = fullCirc;
-          }
-        });
-        playSound("toggleOn");
-
-        if (transitToSpotlight) {
-          // Confirmed state hold, then screen scroll switch to Temperature screen
-          t.confirm = setTimeout(() => {
-            t.confirm = null;
-            if (currentT3BurnerLevels[index] !== "prc") return;
-            transitionToT3Temperature();
-          }, 800);
-        }
-      }, 800);
+      if (transitToSpotlight) {
+        // Confirmed state hold, then screen scroll switch to Temperature screen
+        t.confirm = setTimeout(() => {
+          t.confirm = null;
+          if (currentT3BurnerLevels[index] !== "prc") return;
+          transitionToT3Temperature();
+        }, 800);
+      }
     }, 1000);
   }
 
@@ -2593,7 +2569,7 @@
         rollers.forEach(r => r.classList.add("is-active"));
         if (currentT3BurnerLevels[3] !== "on") {
           currentT3BurnerLevels[3] = "on";
-          playSound("tick");
+          playSound("toggleOn");
         }
         updateRollersStrip(1);
       } else {
@@ -2611,12 +2587,7 @@
       rollers.forEach(r => r.classList.add("is-active"));
       const prevLevel = currentT3BurnerLevels[targetIndex];
       if (prevLevel !== "prc") {
-        if (typeof prevLevel === "number" && prevLevel < 10) {
-          for (let n = prevLevel + 1; n <= 10; n++) {
-            playTickSound();
-          }
-        }
-        playTickSound();
+        // No click sounds while the knob turns: the start sound plays once PRC is set
         cancelT3BurnerArc(targetIndex);
       }
       currentT3BurnerLevels[targetIndex] = "prc";
@@ -2661,39 +2632,9 @@
       }
 
       if (level !== prevLevel) {
-        // Collect all numbers passed by between prevLevel and new level
-        const passedNumbers = [];
-
-        if (prevLevel === "off") {
-          // Came clockwise from OFF: entered at level 1 and swept up to level
-          for (let n = 1; n <= level; n++) {
-            passedNumbers.push(n);
-          }
-        } else if (prevLevel === "prc") {
-          // Came counter-clockwise from PRC: entered at level 10 and swept down to level
-          for (let n = 10; n >= level; n--) {
-            passedNumbers.push(n);
-          }
-        } else if (typeof prevLevel === "number") {
-          if (level > prevLevel) {
-            for (let n = prevLevel + 1; n <= level; n++) {
-              passedNumbers.push(n);
-            }
-          } else if (level < prevLevel) {
-            for (let n = prevLevel - 1; n >= level; n--) {
-              passedNumbers.push(n);
-            }
-          }
-        } else {
-          passedNumbers.push(level);
-        }
-
         currentT3BurnerLevels[targetIndex] = level;
 
-        // Play the selected sound ("touch") for every number passed by
-        for (let i = 0; i < passedNumbers.length; i++) {
-          playTickSound();
-        }
+        // No click per level while turning: the start sound plays once the level is set
       }
 
       // Translate strip to center index level
@@ -2718,11 +2659,6 @@
       cancelT3BurnerArc(targetIndex);
       lastScheduledTickTime = 0;
       const prevLevel = currentT3BurnerLevels[targetIndex];
-      if (typeof prevLevel === "number" && prevLevel > 1) {
-        for (let n = prevLevel - 1; n >= 1; n--) {
-          playTickSound();
-        }
-      }
       currentT3BurnerLevels[targetIndex] = "off";
       resetT3BurnerToOff(targetIndex);
       if (prevLevel !== "off") {
