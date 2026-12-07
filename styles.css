@@ -8409,3 +8409,14 @@ body.is-pc-explore .t3-explore-bar-cover {
 #t3ScreenPancakesPreheat.is-steak-main.is-steak-main-preheated .t3-pan-steak-main-food { top: 247px; }
 #t3ScreenPancakesPreheat.is-steak-main.is-steak-main-preheated .t3-pan-steak-main-sub { display: none; }
 #t3ScreenPancakesPreheat.is-steak-main.is-steak-main-preheated .t3-pan-steak-main-pill { top: 316px; }
+
+/* Beef Type / Doneness cards (Figma 3028:30032, 3009:10309, 3009:10368): title centered on the card,
+   description text centered too (the check stays top-right) */
+.t3-beef-card-title {
+  left: 56px;
+  right: 56px;
+  text-align: center;
+  white-space: nowrap;
+}
+.t3-beef-card-desc-wrap { justify-content: center; }
+.t3-beef-card-desc { text-align: center; }
