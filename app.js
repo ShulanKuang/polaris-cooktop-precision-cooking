@@ -2207,7 +2207,7 @@
       }
     });
 
-    // Same as a power level: 1s after the knob stops at PRC, go straight to the enabled state
+    // Same as a power level: 0.5s after the knob stops at PRC, go straight to the enabled state
     // (white disc, dark thermometer icon) with the start sound, then switch to Precision Cooking.
     t.preArc = setTimeout(() => {
       t.preArc = null;
@@ -2225,9 +2225,9 @@
           t.confirm = null;
           if (currentT3BurnerLevels[index] !== "prc") return;
           transitionToT3Temperature();
-        }, 800);
+        }, 400);
       }
-    }, 1000);
+    }, 500);
   }
 
   // Power Levels 1-10 ONLY: 1s delay then directly go to active status (white background disc) with NO magenta arc
@@ -2262,7 +2262,7 @@
       }
     });
 
-    // 1s quiet delay after knob stops moving at power level 1-10 before going to active status
+    // 0.5s quiet delay after knob stops moving at power level 1-10 before going to active status
     t.confirm = setTimeout(() => {
       t.confirm = null;
       if (currentT3BurnerLevels[index] !== level) return;
@@ -2270,7 +2270,7 @@
       t.lastConfirmedLevel = level;
       playSound("tick");
       // Stay permanently at this screen, showing confirmed selected number on white background!
-    }, 1000);
+    }, 500);
   }
 
   // Backwards compatibility aliases
