@@ -5123,8 +5123,8 @@
 
         // If clicked without moving, toggle between OFF (0 deg) and PRC (-56 deg)
         // Center knob (index 3) toggles between OFF (0 deg) and ON (+45 deg)
+        // No click on release: the only click plays when the burner turns active/selected
         if (!hasMoved) {
-          playSound("touch");
           const isOff = Math.abs(k.angle) <= 5;
           const targetDeg = isOff ? (index === 3 ? 45 : -56) : 0;
           setKnobAngle(index, targetDeg, true, true);
@@ -5146,7 +5146,6 @@
               snapDeg = 55 + (level - 1) * ((270 - 55) / 9);
             }
           }
-          playSound("touch");
           setKnobAngle(index, snapDeg, true, true);
         }
       };
