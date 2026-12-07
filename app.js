@@ -3856,8 +3856,8 @@
       timers: {
         3: { total: 120, ms: 12000, label: "Start 2 mins timer" },
         5: { total: 120, ms: 12000, label: "Start 2 mins timer", auto: true },
-        7: { total: 255, ms: 18000, label: "Start 4:15 timer", auto: true },
-        9: { total: 255, ms: 18000, label: "Start 4:15 timer", auto: true },
+        7: { total: 255, ms: 18000, label: "Start 4min 15s timer", auto: true },
+        9: { total: 255, ms: 18000, label: "Start 4min 15s timer", auto: true },
         11: { total: 360, ms: 15000, label: "Start 6 mins timer", auto: true, rest: true }
       },
       overcook: [4, 6, 8, 10],
