@@ -8308,3 +8308,36 @@ body.is-pc-explore .t3-explore-bar-cover {
 .t3-steak-track .t3-guided-card[data-step="11"] .t3-steak-text-rest { display: inline; }
 .t3-steak-track[data-phase="ready"] .t3-guided-card[data-step="11"] .t3-steak-text-rest { display: none; }
 .t3-steak-track[data-phase="ready"] .t3-guided-card[data-step="11"] .t3-steak-text-ready { display: inline; }
+
+/* Largest burner (knob 4) steak tile (Figma 3584:24326): 300x132 tile right of the 176px burner,
+   left-aligned Steak / Med Rare / Preheat to 435°F + Start Steps. Live rollers for burners 3-5
+   (t3FoodBurnerRoller*) are cloned into this screen by app.js so those burners show their state. */
+#t3ScreenFoodBurnerStatus .t3-food-status-card-main,
+#t3ScreenFoodBurnerStatus .t3-food-burner-status-main-food { display: none; }
+#t3ScreenFoodBurnerStatus.is-steak-main .t3-food-status-card-main {
+  display: block;
+  left: 521px;
+  top: 214px;
+  width: 300px;
+  height: 132px;
+  border-radius: 0 12px 12px 0;
+}
+#t3ScreenFoodBurnerStatus.is-steak-main .t3-food-burner-status-main-food {
+  display: flex;
+  position: absolute;
+  left: 631px;
+  top: 233px;
+  width: 178px;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 10;
+  pointer-events: none;
+}
+#t3ScreenFoodBurnerStatus .t3-food-burner-status-main-food > span { text-align: left; }
+#t3ScreenFoodBurnerStatus .t3-food-burner-status-main-food .t3-food-burner-fl-doneness { margin-top: 2px; }
+#t3ScreenFoodBurnerStatus.is-steak-main #t3FoodBurnerStatusMainSub { display: block; margin-top: 2px; }
+#t3ScreenFoodBurnerStatus.is-steak-main #t3SteakStartStepsBtnMain { display: flex; left: 631px; top: 330px; }
+#t3ScreenFoodBurnerStatus.is-steak-main.is-steak-main-preheated .t3-food-burner-status-main-food { top: 247px; }
+#t3ScreenFoodBurnerStatus.is-steak-main.is-steak-main-preheated #t3FoodBurnerStatusMainSub { display: none; }
+#t3ScreenFoodBurnerStatus.is-steak-main.is-steak-main-preheated #t3SteakStartStepsBtnMain { top: 316px; }
+#t3ScreenFoodBurnerStatus .t3-burner-roller { z-index: 9; }

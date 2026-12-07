@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Polaris Cooktop Precision Cooking Prototype</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-143532">
+  <link rel="stylesheet" href="./styles.css?v=20261207-144317">
 </head>
 <body>
   <div class="test-environment">
@@ -2314,6 +2314,17 @@
                 <span class="t3-food-burner-fl-doneness" id="t3FoodBurnerStatusFLDoneness">Med Rare</span>
                 <span class="t3-food-burner-fl-sub" id="t3FoodBurnerStatusFLSub">Preheat to 435°F</span>
               </div>
+              <!-- Largest burner (knob 4) steak tile, right of the burner (Figma 3584:24326 "text tile") -->
+              <div class="t3-food-status-card t3-food-status-card-main" aria-hidden="true"></div>
+              <div class="t3-food-burner-status-main-food" id="t3FoodBurnerStatusMainFood">
+                <span class="t3-food-burner-fl-type">Steak</span>
+                <span class="t3-food-burner-fl-doneness" id="t3FoodBurnerStatusMainDoneness">Med Rare</span>
+                <span class="t3-food-burner-fl-sub" id="t3FoodBurnerStatusMainSub">Preheat to 435°F</span>
+              </div>
+              <button type="button" class="t3-pancakes-guided-start-btn t3-steak-start-steps-btn" id="t3SteakStartStepsBtnMain" data-burner="4" aria-label="Start Large Burner Steak Guided Cooking">
+                <img src="./assets/task3c/pancakes/guided_start_play_v2.svg" alt="" aria-hidden="true">
+                <span>Start Steps</span>
+              </button>
               <!-- Rear Left food readout (steak on the Rear Left burner) -->
               <div class="t3-food-burner-status-fl-text t3-food-burner-status-rl-food" id="t3FoodBurnerStatusRLFood">
                 <span class="t3-food-burner-fl-type" id="t3FoodBurnerStatusRLType">Steak</span>
@@ -2496,6 +2507,6 @@
     <div class="test-mode-hint" id="testModeHint" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=20261207-143532"></script>
+  <script src="./app.js?v=20261207-144317"></script>
 </body>
 </html>
