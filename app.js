@@ -1471,6 +1471,7 @@
   function setT3PcExplore(on) {
     t3PcExplore = Boolean(on);
     document.body.classList.toggle("is-pc-explore", t3PcExplore);
+    updateCooktopActiveState();
   }
   window.setT3PcExplore = setT3PcExplore;
   let t3Stage = "start"; // "start" | "turnknob" | "spotlight" | "temperature" | "preheat" | "completed" | "burnerStatus"
@@ -1483,6 +1484,8 @@
     // Check if ANY knob is turned on (angle > 5 or angle < -20 or isOn)
     const anyKnobOn = knobsState.some((k) => k && (Math.abs(k.angle) > 5 || k.isOn));
     if (anyKnobOn) return true;
+    // Exploring from the PC card with every knob off: nothing is cooking, so no activity bar
+    if (t3PcExplore) return false;
 
     // Check if Task 3 is in an active cooking stage
     if (state.currentTask === 3) {
