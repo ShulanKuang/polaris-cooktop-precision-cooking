@@ -3055,7 +3055,7 @@
     try { showT3ScreenInstant(stage); } finally { t3SaSuppress--; }
   }
 
-  function slideTransition(outgoingScreen, incomingScreen, direction = "left", onComplete) {
+  function slideTransition(outgoingScreen, incomingScreen, direction = "left", onComplete, durMs = 450) {
     finishT3SmartSwitch();
     const navSeq = ++t3NavSeq;
     updateT3PcBurnerIdentity();
@@ -3092,7 +3092,7 @@
 
     requestAnimationFrame(() => {
       const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
-      const dur = "0.45s";
+      const dur = `${durMs / 1000}s`;
 
       incomingScreen.style.transition = `transform ${dur} ${ease}`;
       incomingScreen.style.webkitTransition = `-webkit-transform ${dur} ${ease}`;
@@ -3119,7 +3119,7 @@
         incomingScreen.style.webkitTransform = "";
         ensureNavbarVisible();
         if (onComplete && !superseded) onComplete();
-      }, 480);
+      }, durMs + 30);
     });
   }
 
@@ -3158,9 +3158,10 @@
         scrollToT3Temp(state.task3TargetTemp || 350, false);
       });
 
+      // Knob-to-PRC entry slides 20% slower than other screens (540ms vs 450ms) so the change is easy to see
       slideTransition(outgoingScreen, els.t3ScreenTemperature, "left", () => {
         scrollToT3Temp(state.task3TargetTemp || 350, false);
-      });
+      }, 540);
     } else {
       showT3Screen("temperature");
       requestAnimationFrame(() => {
