@@ -2217,7 +2217,7 @@
         roller.classList.remove("has-arc", "is-arcing");
         roller.classList.add("is-confirmed");
       });
-      playSound("toggleOn");
+      playSound("tick");
 
       if (transitToSpotlight) {
         // Confirmed state hold, then screen scroll switch to Temperature screen
@@ -2268,7 +2268,7 @@
       if (currentT3BurnerLevels[index] !== level) return;
       rollers.forEach(roller => roller.classList.add("is-confirmed"));
       t.lastConfirmedLevel = level;
-      playSound("toggleOn");
+      playSound("tick");
       // Stay permanently at this screen, showing confirmed selected number on white background!
     }, 1000);
   }
@@ -2569,7 +2569,7 @@
         rollers.forEach(r => r.classList.add("is-active"));
         if (currentT3BurnerLevels[3] !== "on") {
           currentT3BurnerLevels[3] = "on";
-          playSound("toggleOn");
+          playSound("tick");
         }
         updateRollersStrip(1);
       } else {
@@ -3127,7 +3127,6 @@
     clearT3Timers();
     dismissPrcTimerAndToast();
 
-    playSound("toggleOn");
 
     state.task3Mode = "temp";
 
