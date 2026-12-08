@@ -4293,6 +4293,9 @@
     }
     if (els.t3GuidedBtnCooking) {
       els.t3GuidedBtnCooking.hidden = !((timerStep && !isRest && phase === "running") || (adjustOn && phase === "adjusting"));
+      // Steak step 6: the burner is dropping from 435°F to 375°F -> "Cooling..."
+      const cookingText = document.getElementById("t3GuidedBtnCookingText");
+      if (cookingText) cookingText.textContent = (adjustOn && phase === "adjusting") ? "Cooling..." : "Cooking...";
     }
     const restingBtn = document.getElementById("t3SteakBtnResting");
     if (restingBtn) restingBtn.hidden = !(isRest && phase === "running");
