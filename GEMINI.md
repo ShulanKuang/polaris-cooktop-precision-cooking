@@ -2,6 +2,12 @@
 
 This file is automatically loaded by Antigravity at the start of any conversation in this project. It preserves all architecture, design tokens, geometry, and behavioral rules so future sessions start with complete memory while saving maximum tokens.
 
+> **December 2026 changes (made with Claude Code):** knob feedback (one click on set, no arc, Cancel
+> sound), PC Card A/B toggle, Steak step-by-step guided cooking on Rear Left / Front Left / large burner,
+> and multi-burner Burners views. Read README "Task 3 Flow Details" §1 and §5–7, and
+> `docs/master_reference.md` "2026-12-07 – 12-10 Update" before editing Task 3. Publish with
+> `scripts/publish.sh` (see `CLAUDE.md`).
+
 ---
 
 ## 🎯 1. Project Purpose & Test Plan

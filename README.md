@@ -81,6 +81,13 @@ To ensure true-to-life ergonomics, reachability, and touch target sizing during 
   * The Pancakes **"▶ Start Steps"** button always opens step-by-step guided cooking.
 * **Screens always match the knobs.** A burner is only shown as on when its own knob is turned. The app never switches a knob on by itself (e.g. using only the Front Left never turns on the Rear Left). If the running temperature burner is the Front Left, Burner Status shows its tile on the Front Left row and the Rear Left as OFF.
 * **Pancakes side panel order:** Doneness, Cooking Tips, Cookware, Burner. The panel scrolls vertically by drag/swipe with no visible scrollbar.
+* **Beef side panel order:** Type, Doneness, Thickness, Burner, Recommend Cookware, Cooking Tips. It opens on **Type** with the selected card centered; Type/Doneness card titles are centered (Figma `3028:30032`, `3009:10309`).
+* **Several burners at once:** any burner can be started while others run, in any order. Every Burners view keeps showing all running burners:
+  * **Pancakes view** (`pancakesPreheat`) while Pancakes runs on Front Left — also shows the large burner live (power level / PRC), its Temperature tile or Steak tile + Start Steps.
+  * **Food view** (`foodBurnerStatus`) for steak on Rear Left / Front Left / large burner, each with its own tile + Start Steps, plus a Temperature burner on the other left burner.
+  * **Burner Status** (`burnerStatus`) for a single Temperature burner: Rear Left, Front Left (`.is-status-fl`) or the large burner (`.is-status-main`, tile to the right of the burner).
+  * Turning a knob to PRC from any of these views opens Precision Cooking for that burner; turning it OFF removes only that burner.
+* **Mode tiles start unselected** (Food, Technique, Recent Used) every time a burner opens Precision Cooking; a tile only turns white after it is pressed.
 * The side panel title ("Burners | Pancakes", "Cooktop | Beef") is a label only — use the nav rail Back button.
 
 ---
@@ -107,7 +114,7 @@ The prototype includes an external researcher toolbar positioned above the appli
 | :--- | :---: | :--- | :--- |
 | **Task 1: Awareness Test** | **ARCHIVED / HIDDEN** | *(Removed from display per research review; all code, assets, and data preserved)* Originally evaluated glance awareness of active heating burners and precision cooking states. | • **Preserved in Code**: Complete DOM markup, glance timing engine (0.5s / 1s / 2s), and flipped Figma 2294:8399 assets remain fully intact for future recall.<br>• **Display Hidden**: Switcher button and screen jumper options cleanly hidden from participant and researcher views. |
 | **Task 2: Concept Evaluation** | **ACTIVE** | Evaluate participant comprehension of Precision Cooking pillars (Spotlight, Technique, Food, Temperature Picker, and Digital Pad). | • **Explore Screen (`PC-explore`)** with clickable Explore button<br>• **Tab Navigation Bar** (Spotlight, Technique, Food, Temperature)<br>• **Dynamic Buttontile Components** with official Roux design tokens<br>• **Vertical Scrollable Tiles** for Food & Technique with top crop at $y = 179\text{px}$<br>• **Hardware-accelerated Backdrop Blur** (`-webkit-backdrop-filter: blur(16px)`)<br>• **Temperature Picker ⇄ Digital Pad Switcher** via secondary round button<br>• **Interactive Digipad Keypad** (0-9, Clear, Backspace, live display)<br>• *(Note: Activity bar removed from Task 2 per design direction)* |
-| **Task 3: Usability Flow** | **ACTIVE** | Full interactive precision cooking workflow (Tasks 3A, 3B, 3C, 3E) with authentic 1.5× physical knobs manifold, 2s 8px magenta arc countdown for Precision Cooking, 1s delay direct active status for Power Levels 1–10, multi-tick rotary audio, dynamic preheat temperature status, vertical food options scrolling, and dual-knob control. | • **New 1.5× Scaled Physical Knobs Manifold** (`aspect-ratio: 2000 / 432`) at 2× Retina resolution (4000 × 864 px)<br>• **5 Rotatable Knobs with Pointer/Touch Drag & Tap Toggle** (`knob-nose-figma.png`)<br>• **Glowing LED Light Indicators (`knob-light-figma.png`)**: Unlit in standby, illuminates white when turned to PRC/ON<br>• **Magnetic Detents**: Snaps cleanly to `OFF` (0°), `PRC` (-56°), and power levels 1–10 ($55^\circ - 270^\circ$ evenly distributed)<br>• **Rotary Encoder Multi-Tick Audio**: Web Audio API polyphonic engine plays selection tick sound (`Touch.wav`) for every single number passed by during fast sweeps (e.g. 10 rapid "da-da-da...da" clicks for 1–10 at 38ms spacing), reproducing physical haptic ratchet feel<br>• **Power Levels 1–10 Direct Confirmation (No Arc)**: Stopping at any power level waits 1.0s quiet delay, directly transforms into active confirmed status (solid `#D9D8D7` disc, dark `#303238` numeral, chime), hides neighboring gray numbers, and stays permanently on the start screen without showing any magenta arc<br>• **Precision Cooking 2s Magenta Arc Countdown**: Turning any PRC knob to Precision Cooking waits 1.0s quiet delay, runs an 8px magenta arc closing up in 2.0s to confirmed state (`#D9D8D7` disc with dark thermometer), delays 1.0s, and smoothly slides to Precision Cooking Spotlight<br>• **Interactive Temperature Picker & Digital Pad**: Horizontal scroll carousel ($200^\circ\text{F} - 500^\circ\text{F}$) and 10-key digital pad with seamless two-way switching<br>• **Burner Status Screen (Figma 2310:12162 & 3051:42542)**: Active burner card running at target temperature with live dynamic climbing readout, 1.0s target reached delay, and 2-row preheated state<br>• **Preheat Complete Toast (Figma 3051:42525)**: Slides up from bottom with 10s auto-dismiss<br>• **Food Mode Grid & Vertical Scroll (Figma 3021:26359 & 3060:42632)**: 3 cards per row, transparent background, touch drag scrolling, and Beef selection transitioning to Beef Menu (Figma 3028:28875). |
+| **Task 3: Usability Flow** | **ACTIVE** | Full interactive precision cooking workflow (Tasks 3A, 3B, 3C, 3E) with authentic 1.5× physical knobs manifold, 0.5 s set delay (single click) for Power Levels 1–10 and PRC (no arc; see §1 for current knob timing and sounds), dynamic preheat temperature status, vertical food options scrolling, and dual-knob control. | • **New 1.5× Scaled Physical Knobs Manifold** (`aspect-ratio: 2000 / 432`) at 2× Retina resolution (4000 × 864 px)<br>• **5 Rotatable Knobs with Pointer/Touch Drag & Tap Toggle** (`knob-nose-figma.png`)<br>• **Glowing LED Light Indicators (`knob-light-figma.png`)**: Unlit in standby, illuminates white when turned to PRC/ON<br>• **Magnetic Detents**: Snaps cleanly to `OFF` (0°), `PRC` (-56°), and power levels 1–10 ($55^\circ - 270^\circ$ evenly distributed)<br>• **Power Levels & PRC**: see Task 3 Flow §1 (0.5 s set delay, one click, no arc)<br>• **Interactive Temperature Picker & Digital Pad**: Horizontal scroll carousel ($200^\circ\text{F} - 500^\circ\text{F}$) and 10-key digital pad with seamless two-way switching<br>• **Burner Status Screen (Figma 2310:12162 & 3051:42542)**: Active burner card running at target temperature with live dynamic climbing readout, 1.0s target reached delay, and 2-row preheated state<br>• **Preheat Complete Toast (Figma 3051:42525)**: Slides up from bottom with 10s auto-dismiss<br>• **Food Mode Grid & Vertical Scroll (Figma 3021:26359 & 3060:42632)**: 3 cards per row, transparent background, touch drag scrolling, and Beef selection transitioning to Beef Menu (Figma 3028:28875). |
 
 ---
 
@@ -128,20 +135,10 @@ To prevent unintentional viewport shifting, bounce, or accidental zooming when p
 ### 1. Startup via Physical Knob
 - **Standby (`Task3A-start`)**: All burners OFF. Manifold panel sits beneath display with 5 clean, unlit knobs.
 - **Continuous Knob Turning (Min to Max & PRC)**: Turning any standard knob (1, 2, 4, 5) clockwise rolls the dedicated burner display through power levels **1 to 10** equally divided across the entire arc from MIN (55 deg) to MAX (270 deg). While setting and moving the knob, previous and next numbers remain visible in gray above and below the selected number (e.g. 4 and 6 in gray when 5 is selected). Users can seamlessly continue turning clockwise past Level 10/MAX directly into **PRC** (-56 deg) without getting locked at MAX!
-- **Power Levels 1–10 Confirmation**:
-  - Stopping at any power level (1–10) begins a **1.0s quiet delay**.
-  - **No magenta arc** appears for power levels.
-  - After 1.0s, the burner disc background transitions directly to the active white status (solid light grey `#D9D8D7` circle, dark `#303238` numeral, neighboring gray numbers hidden, and confirmation chime).
-  - Stays permanently on the home start screen without navigating away.
-- **Turn Knob to Precision Cooking (PRC)**:
-  - Turning or stopping at PRC (whether directly counter-clockwise from OFF, or clockwise past power levels 1–10) always reliably triggers the precision cooking sequence.
-  - Any previous power level confirmation or pending timers are automatically cancelled.
-  - Knob LED indicator illuminates white.
-  - Dedicated burner displays the glowing white **Precision Cooking Temperature Icon**.
-  - **1.0s Pre-Delay**: The screen stays quiet on the home view for 1.0s.
-  - **2-Second Magenta Arc Countdown**: A solid 8px magenta arc (`#cf42b7`) starts from 12 o'clock and closes up smoothly over **2.0 seconds** around the burner circle.
-  - **Confirmed State**: At 2.0s, the circle closes completely and immediately switches to the confirmed active status (solid `#D9D8D7` disc, dark `#303238` thermometer icon, and confirmation chime).
-  - **1.0s Transition Delay**: The confirmed status stays visible for 1.0s, and then smoothly push-slides to the Precision Cooking Spotlight screen.
+- **Knob sounds (December 2026):** no click per level while turning. One click plays when the burner becomes active (set). Moving a set burner to a different level plays `sounds/Cancel.wav` right away, then the set click at the new level. Every valid screen tap plays the touch click.
+- **Power Levels 1–10:** stop on a level → **0.5 s** later the disc turns to the active white state (light disc, dark numeral) with one click. No arc. Stays on the Burners screen.
+- **Precision Cooking (PRC):** stop on PRC → **0.5 s** later the burner turns to the enabled white state (light disc, dark thermometer) with one click — no magenta progress ring — then **0.4 s** later the screen slides to Precision Cooking (slide 0.65 s, slower so the change is easy to see).
+- Constants: `startT3BurnerArc` / `startT3BurnerPowerConfirmation` (500 ms set delay, 400 ms PRC hold), `transitionToT3Temperature` (650 ms slide).
 
 ### 2. Temperature Selection & Preheating
 - **Navigate to Temperature**: Tapping the temperature section or tab opens `Task3B-PCTemperature`.
@@ -212,6 +209,34 @@ To prevent unintentional viewport shifting, bounce, or accidental zooming when p
 - **Hardware Knob Integration**: turning the burner's knob to OFF ends guided cooking, turns the burner off and returns to the Burners screen.
 - **Status bar "COOKTOP HOT"** shows whenever any burner is on.
 
+### 6. Steak Step-by-Step Guided Cooking (Figma Section 3584:24099)
+- **Start:** turn a knob to **PRC** (Rear Left, Front Left or the large burner) → **Food → Beef** (Type Steak) → **START**. The Burners view shows the burner's tile "Steak / Med Rare / Preheat to 435°F" with **▶ Start Steps** (large burner: tile to the right, Figma `3584:24326`). Preheat takes 8 s; staying on Burners shows the "Preheat complete." toast (Figma `3584:24383`).
+- Same guided screen as Pancakes (`#t3ScreenGuidedCooking.is-steak`, track `#t3SteakTrack`); the mini burner map highlights the steak's burner (`steak_guided_bg.png`, `_rl.png`, `_main.png`).
+
+  | Step | Card text | Button | Behaviour |
+  |---|---|---|---|
+  | 0 | Preheat pan to 435ºF. Please wait... | Preheating... | continues the burner's 8 s preheat |
+  | 1 | Preheat complete. Start with a clean pan. | Next | |
+  | 2 | Add 2 tbsp high-heat oil. | Next | |
+  | 3 | Add the seasoned steak. Sear for 2 mins. | ⏱ Start 2 mins timer → Cooking... | 2:00 in **12 s** |
+  | 4 | Flip the steak now. | ✓ Flipped | 5 s overcook alert; Flipped starts step 5 |
+  | 5 | Sear the second side for 2 mins. | Cooking... | auto 2:00 in 12 s |
+  | 6 | Flip the steak. → Temperature is adjusted for baste steps. → Temperature reached, ready for next step. | ✓ Flipped → **Cooling...** → Next | 375°F bar fills in 4 s (Figma `3584:27733`, `3590:29803`) |
+  | 7 | Cook for 4min 15s. | Cooking... | auto 4:15 in **18 s** |
+  | 8 | Flip the steak. | ✓ Flipped | overcook alert |
+  | 9 | Add garlic and thyme. Baste until the timer ends. | Cooking... | auto 4:15 in 18 s |
+  | 10 | Move the steak to a plate. Turn off the burner. | ✓ Moved | overcook alert; **turning that knob OFF also counts as Moved** |
+  | 11 | Rest for 6 mins then serve. → Ready for serve. | Resting... → ✓ Done | 6:00 in **15 s**, chime, then "Ready for serve." (Figma `3591:40278`) |
+
+- **Done** opens "Enjoy!" with a **Steak Recap**: Sear 4:00 + extra (time to tap Flipped at 4 and 6), Baste 8:30 + extra (Flipped at 8, Moved at 10), TOTAL. Done on the recap turns that burner off and returns to Burners (other burners keep running).
+- Config: `T3_GUIDED_RECIPES.steak` in `app.js` (timers, overcook steps, flips); steak sessions per burner in `t3SteakSessions`.
+- Jump straight in: **Jump → 3C-steakGuided**.
+
+### 7. PC Card (A/B test, Figma 3584:23954)
+- Toolbar **PC Card** (pink when on, remembered in `localStorage` `polaris_pc_card`) shows the Precision Cooking guide card on the Burners screen; burners shift right.
+- **Explore** opens Precision Cooking with every mode browsable but **START disabled** (greyed). Tapping a disabled START shows the toast "Turn knob to PRC to set Precision Cooking." (Figma `3584:24088`, OK / ✕, auto-hides after 5 s).
+- Turning a knob to PRC while exploring picks that burner and enables START without leaving the screen. Back returns to the card. The activity bar stays off while exploring with no burner on.
+
 ---
 
 ## 🎛️ Manifold & Knobs Geometry (1.5× Enlarged)
@@ -261,12 +286,11 @@ Task 3 replicates the full physical-to-digital interaction model between the 5 c
    - **Knob 4 (Mid-Right)** $\rightarrow$ **Main Burner (176px)**: `left: 521.5px; top: 169px;` ($1.375\times$ scaled diameter, 52px item height, 47px bold selected numerals, scaled $42\times 55\text{px}$ thermometer SVG)
    - **Knob 5 (Far Right)** $\rightarrow$ **Rear-Right Burner (128px)**: `left: 663px; top: 72px;`
 2. **Equally Divided Power Levels (1–10)**:
-   - Turning Knobs 1, 2, 4, or 5 clockwise rolls the dedicated burner display through power levels 1 to 10 equally divided across the entire arc from MIN ($55^\circ$) to MAX ($270^\circ$, 9 o'clock) inside the dashed white ring with haptic tick audio.
+   - Turning Knobs 1, 2, 4, or 5 clockwise rolls the dedicated burner display through power levels 1 to 10 equally divided across the entire arc from MIN ($55^\circ$) to MAX ($270^\circ$, 9 o'clock) inside the dashed white ring (no click per level; one click when the level is set).
 3. **Knob 3 ON/OFF Behavior**:
    - Rotates $0^\circ \to 45^\circ$. Below $25^\circ$, Burner 3 shows OFF / unlit; at $\ge 25^\circ$, it illuminates active and displays bold white "ON" inside the 106px dashed ring.
-4. **Precision Cooking Trigger & 2-Second Hold Delay**:
-   - Turning any PRC-enabled knob (1, 2, 4, 5) counter-clockwise to `PRC` detent ($-56^\circ$) illuminates the knob LED and scrolls that burner to the glowing Precision Cooking temperature icon.
-   - Holds on the temperature icon for **exactly 2 seconds**, giving the user clear visual feedback before transitioning smoothly to the **Spotlight** screen.
+4. **Precision Cooking Trigger**:
+   - Turning any PRC-enabled knob (1, 2, 4, 5) counter-clockwise to `PRC` detent ($-56^\circ$) illuminates the knob LED and shows the thermometer icon; 0.5 s later the burner turns to the enabled white state (one click) and 0.4 s later the screen slides to Precision Cooking (see Task 3 Flow §1).
 5. **Full Precision Cooking Workflow**:
    - **Spotlight $\rightarrow$ Temperature**: Select recipes or navigate directly to the Temperature tab.
    - **Horizontal Carousel Wheel**: Temperature selection from $200^\circ\text{F}$ to $500^\circ\text{F}$ ($25^\circ\text{F}$ steps).

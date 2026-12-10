@@ -34,5 +34,20 @@ Notes:
 - Commit straight to `main` (that is what Pages publishes); `gh` is at `~/bin/gh`.
 - If a changed image/asset keeps the same filename, iPad may cache it: rename it or add `?v=` to its URL.
 - Verify UI changes in a browser before publishing. Test helpers exposed on `window`:
-  `setKnobAngle`, `showT3Screen`, `startGuidedCooking`, `setGuidedStep`, `t3BurnerTargetTemps`,
-  `currentT3BurnerLevels`, `els`.
+  `setKnobAngle`, `showT3Screen`, `startGuidedCooking`, `setGuidedStep`, `startSteakGuided(step, burner)`,
+  `startT3PancakesPreheat`, `setPcCard(on)`, `clearT3ModeSelections`, `t3BurnerTargetTemps`,
+  `currentT3BurnerLevels`, `els`. Jump menu: `3C-steakGuided` opens the steak guide directly.
+- The browser tool's ref-clicks can scroll `#viewTask3` (overflow hidden); reset `scrollTop = 0` if a
+  screen looks shifted up. Real iPad taps don't do this.
+
+## Architecture notes (Task 3)
+
+- Knob indices: 1 Front Left, 2 Rear Left, 3 center ON/OFF (warming), 4 large burner (labelled
+  "Front Right Burner"), 5 rear right. `setKnobAngle(i, -56)` = PRC, `0` = OFF, `55–270` = levels.
+- Burners views: `start`, `burnerStatus` (one Temperature burner: Rear Left, `.is-status-fl`,
+  `.is-status-main`), `foodBurnerStatus` (beef/steak), `pancakesPreheat` (pancakes). Food and pancakes
+  views are static backgrounds with live overlays: cloned rollers for burners 3–5, steak/temperature
+  tiles. `showT3ScreenInstant` redirects to whichever view keeps every running burner visible.
+- Guided cooking is one screen driven by `T3_GUIDED_RECIPES` (`pancakes`, `steak`); steak sessions are
+  per burner in `t3SteakSessions`. See README "Task 3 Flow Details" §5–7 and
+  `docs/master_reference.md` (2026-12 update).

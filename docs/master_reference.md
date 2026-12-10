@@ -447,3 +447,35 @@ stateDiagram-v2
    - Back from Food/Technique/Recent goes to Burner Status only when a temperature burner is actually running.
    - `beefMenu` / `foodBurnerStatus` no longer force knobs on.
 
+
+## 2026-12-07 – 12-10 Update: Knob Feedback, PC Card, Steak Guided Cooking, Multi-Burner Burners Views
+
+Shipped for the December 2026 user test (all verified in the browser and published).
+
+1. **Knob feedback** (`startT3BurnerArc`, `startT3BurnerPowerConfirmation`, `updateT3BurnerFromKnob`):
+   - No per-level ticks; one `playSound("tick")` when a level or PRC is set (500 ms); no click on release.
+   - PRC: no magenta ring, enabled white state after 500 ms, screen slide 400 ms later; `slideTransition(..., 650)`.
+   - `sounds/Cancel.wav` plays immediately when a set level is changed; screen taps keep the touch click.
+2. **PC Card A/B toggle** (Figma `3584:23954`): `#t3ScreenStart.is-pc-card`, Explore sets `t3PcExplore` /
+   `body.is-pc-explore` (START greyed, `blockExploreStart` shows toast `#t3ToastKnobPrc`, Figma `3584:24088`).
+   Baked activity bars on PC backgrounds are covered by `.t3-explore-bar-cover` while exploring.
+3. **Steak guided cooking** (Figma section `3584:24099`; settings `2315:13932`):
+   - Guided engine is recipe-driven: `T3_GUIDED_RECIPES` (`pancakes`, `steak`), `setGuidedRecipe()`, cards found
+     per track (`#t3GuidedTrack` / `#t3SteakTrack`). Steak has 11 steps + preheat; step 6 runs a 375°F
+     "adjusting"/"reached" phase ("Cooling..." button); step 11 rest ends in a "ready" phase with ✓ Done
+     (Figma `3591:40278`) before the Steak Recap. Copy matches the Figma text pass (2 mins, 4min 15s, 6 mins).
+   - Per-burner steak sessions `t3SteakSessions` for burners 1, 2 and 4 (8 s preheat, "Preheat complete." toast).
+     Turning the steak's knob OFF on step 10 counts as Moved; recap Done → `finishSteakGuide()`.
+   - Beef side panel order: Type, Doneness, Thickness, Burner, Cookware, Tips (opens on Type);
+     card titles centered (Figma `3028:30032`, `3009:10309`, `3009:10368`).
+4. **Multi-burner Burners views** (each was a static picture before):
+   - Live roller clones of burners 3–5 in `foodBurnerStatus` (`t3FoodBurnerRoller*`) and `pancakesPreheat`
+     (`t3PancakesBurnerRoller*`), included in `getT3Rollers()`.
+   - Large burner (knob 4) supports Temperature (`#t3ScreenBurnerStatus.is-status-main`, tile right of the burner)
+     and Steak (tile `t3-food-status-card-main`, Figma `3584:24326`); `.t3-main-temp-mirror` copies the
+     Temperature tile onto the Pancakes/food views.
+   - `showT3ScreenInstant` redirects `start`/`burnerStatus`/`foodBurnerStatus` to `pancakesPreheat` while
+     `t3PancakesActive`, and to `foodBurnerStatus` while a steak burner runs, so no running burner disappears.
+     `clearT3Timers()` keeps the pancake preheat/reached state while pancakes runs.
+   - PRC on a new burner from `foodBurnerStatus` / `pancakesPreheat` opens Precision Cooking; the Food/
+     Technique/Recent tiles are cleared each time (`clearT3ModeSelections`).
